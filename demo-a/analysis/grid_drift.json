@@ -1,0 +1,27 @@
+{
+  "candidates": {
+    "0.5x": {
+      "bpm": 54.1,
+      "T": 1.10911,
+      "match_25ms": 0.24,
+      "mean_abs_ms": 46.87,
+      "n_beats": 25
+    },
+    "1x": {
+      "bpm": 108.19,
+      "T": 0.55456,
+      "match_25ms": 0.34,
+      "mean_abs_ms": 60.05,
+      "n_beats": 50
+    },
+    "2x": {
+      "bpm": 216.39,
+      "T": 0.27728,
+      "match_25ms": 0.1919,
+      "mean_abs_ms": 145.16,
+      "n_beats": 99
+    }
+  },
+  "winner": "1x",
+  "reason": "Highest kick transient coverage and exact integer-beat pulse matching."
+}

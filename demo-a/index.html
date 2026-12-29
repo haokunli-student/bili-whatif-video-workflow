@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920,height=1080,initial-scale=1" />
+<title>架空世界 06 · 假如美国突然消失</title>
+<style>
+  @font-face {
+    font-family: "NotoSerifLocal";
+    src: local("Noto Serif SC"), local("Source Han Serif SC"), local("STSong"), local("SimSun");
+    font-weight: 400 900;
+  }
+  @font-face {
+    font-family: "NotoSansLocal";
+    src: local("Noto Sans SC"), local("Microsoft YaHei"), local("SimHei");
+    font-weight: 400 900;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #081221;
+    font-family: "NotoSansLocal", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    color: #F4EFE6;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 48%, #132844 0%, #0B192E 52%, #060D19 100%);
+  }
+  canvas {
+    position: absolute; inset: 0; width: 1920px; height: 1080px; display: block;
+  }
+  #overlay {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 48%, rgba(3, 7, 15, 0.56) 100%);
+  }
+  /* Persistent Top-Left HUD */
+  #hud-left {
+    position: absolute; left: 72px; top: 50px;
+  }
+  #hud-chapter {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 46px; font-weight: 800; letter-spacing: 0.14em;
+    color: #F0C462;
+    text-shadow: 0 3px 18px rgba(0, 0, 0, 0.9), 0 0 18px rgba(240, 196, 98, 0.25);
+    line-height: 1.12;
+  }
+  #hud-subcode {
+    margin-top: 6px;
+    font-size: 16px; font-weight: 600; letter-spacing: 0.26em;
+    color: rgba(218, 226, 240, 0.58);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Persistent Top-Right HUD */
+  #hud-right {
+    position: absolute; right: 72px; top: 50px; text-align: right;
+  }
+  #hud-clock {
+    font-size: 40px; font-weight: 700; letter-spacing: 0.06em;
+    color: #F8F4EC;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
+    line-height: 1.15;
+  }
+  #hud-disclaimer {
+    margin-top: 7px;
+    font-size: 15px; font-weight: 500; letter-spacing: 0.18em;
+    color: rgba(218, 226, 240, 0.52);
+  }
+  /* Persistent Bottom Progress Bar */
+  #progress-wrap {
+    position: absolute; left: 96px; right: 96px; bottom: 42px; height: 20px;
+  }
+  #progress-track {
+    position: absolute; left: 0; right: 0; top: 9px; height: 2.5px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  #progress-fill {
+    position: absolute; left: 0; top: 9px; height: 2.5px; width: 0%;
+    background: linear-gradient(90deg, #C8232C 0%, #F0C462 100%);
+    box-shadow: 0 0 12px rgba(240, 196, 98, 0.65);
+  }
+  #progress-head {
+    position: absolute; top: 4px; left: 0%; width: 12px; height: 12px;
+    margin-left: -6px; border-radius: 50%;
+    background: #FFE08A;
+    box-shadow: 0 0 14px rgba(255, 224, 138, 1);
+  }
+  /* Bottom Subtitle */
+  #subtitle {
+    position: absolute; left: 90px; right: 90px; bottom: 86px;
+    text-align: center;
+    font-size: 46px; font-weight: 700; letter-spacing: 0.06em;
+    color: #FFFFFF;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.96), 0 1px 4px rgba(0, 0, 0, 0.98);
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    opacity: 0;
+  }
+  .mini-flag {
+    width: 52px; height: 35px; display: inline-block; flex: 0 0 auto;
+    border-radius: 4px; overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.28);
+  }
+  .mini-flag-title {
+    width: 72px; height: 48px; display: inline-block; flex: 0 0 auto;
+    border-radius: 5px; overflow: hidden;
+    box-shadow: 0 5px 22px rgba(0,0,0,0.75), 0 0 0 1.5px rgba(255,255,255,0.34);
+    margin: 0 16px;
+  }
+  .mini-flag-chair {
+    width: 82px; height: 55px; display: inline-block;
+    border-radius: 5px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.75), 0 0 0 1.5px rgba(255,255,255,0.3);
+  }
+  /* Title Hook Card — stronger editorial hierarchy */
+  #title-card {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0;
+  }
+  .title-kicker {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 62px; font-weight: 700; letter-spacing: 0.14em;
+    color: #EFE9DD;
+    text-shadow: 0 4px 28px rgba(0, 0, 0, 0.92);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .title-hero {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 132px; font-weight: 900; letter-spacing: 0.16em;
+    color: #FFFFFF;
+    text-shadow: 0 8px 42px rgba(0, 0, 0, 0.95), 0 0 32px rgba(255, 220, 160, 0.18);
+    line-height: 1.08;
+  }
+  #title-rule {
+    height: 3.5px; width: 0px; margin: 36px 0 30px;
+    background: linear-gradient(90deg, transparent 0%, #E03131 18%, #FF826E 50%, #E03131 82%, transparent 100%);
+    box-shadow: 0 0 22px rgba(255, 72, 54, 0.95), 0 0 5px #FFF4E8;
+  }
+  #title-sub {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 52px; font-weight: 700; letter-spacing: 0.2em;
+    color: #F2C96B;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.96), 0 0 20px rgba(242, 201, 107, 0.28);
+    opacity: 0;
+  }
+  /* Center Stamp ("美利坚合众国" below map / "美国消失" centered) */
+  #center-stamp {
+    position: absolute; left: 0; right: 0; top: 45%;
+    text-align: center; opacity: 0;
+    transform: translateY(-50%);
+  }
+  #center-stamp-text {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 98px; font-weight: 900; letter-spacing: 0.24em;
+    color: #FFFFFF;
+    text-shadow: 0 8px 36px rgba(0, 0, 0, 0.95), 0 0 34px rgba(235, 55, 50, 0.45);
+    display: inline-block; padding-bottom: 16px;
+  }
+  #center-stamp-rule {
+    width: 0px; height: 3.5px; margin: 0 auto;
+    background: linear-gradient(90deg, transparent, #E03131, #FF997A, #E03131, transparent);
+    box-shadow: 0 0 18px rgba(240, 58, 48, 0.95);
+  }
+  #center-stamp-sub {
+    margin-top: 12px;
+    font-size: 22px; font-weight: 600; letter-spacing: 0.36em;
+    color: rgba(248, 232, 196, 0.85);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+  }
+  /* Phone Waveform Pill */
+  #waveform-pill {
+    position: absolute; left: 50%; top: 21%;
+    transform: translateX(-50%);
+    padding: 20px 38px;
+    background: rgba(10, 18, 32, 0.94);
+    border: 1.5px solid rgba(240, 196, 98, 0.72);
+    border-radius: 999px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.75), 0 0 24px rgba(240, 196, 98, 0.14);
+    display: flex; align-items: center; gap: 26px;
+    opacity: 0;
+  }
+  #waveform-status {
+    font-size: 28px; font-weight: 700; letter-spacing: 0.12em;
+    color: #FF6B5E; white-space: nowrap;
+  }
+  #waveform-bars {
+    display: flex; align-items: center; gap: 6px; height: 48px;
+  }
+  .wf-bar {
+    width: 6px; border-radius: 3px;
+    background: linear-gradient(180deg, #FFF0A8 0%, #E8A63A 100%);
+    box-shadow: 0 0 10px rgba(240, 196, 98, 0.65);
+  }
+  /* Hero-Scale UNSC 5 Chairs Overlay */
+  #chairs-panel {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding-bottom: 48px;
+    opacity: 0;
+  }
+  #chairs-title {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 72px; font-weight: 800; letter-spacing: 0.2em;
+    color: #F8F4EC; margin-bottom: 52px;
+    text-shadow: 0 6px 28px rgba(0,0,0,0.95);
+  }
+  #chairs-row {
+    display: flex; align-items: flex-end; justify-content: center; gap: 64px;
+    width: 1480px;
+  }
+  .chair-item {
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+    width: 245px; padding: 28px 18px 22px;
+    background: rgba(12, 20, 34, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+  }
+  .chair-item.empty-seat {
+    border-color: rgba(255, 82, 76, 0.38);
+    background: rgba(48, 12, 18, 0.42);
+  }
+  .chair-meta {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .chair-name {
+    font-size: 36px; font-weight: 800; letter-spacing: 0.14em;
+    color: #F6EFE2;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.9);
+  }
+  .chair-name.empty { color: #FF635E; }
+  .chair-tag {
+    font-size: 22px; font-weight: 800; letter-spacing: 0.14em;
+    padding: 6px 18px; border-radius: 5px;
+    color: #FFD6D4;
+    background: rgba(190, 28, 28, 0.48);
+    border: 1.5px solid rgba(255, 100, 95, 0.85);
+    box-shadow: 0 0 22px rgba(255, 70, 65, 0.36);
+  }
+  /* Borderless Cinema Poster Quote Card */
+  #quote-card {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding-bottom: 40px;
+    opacity: 0;
+  }
+  .quote-kicker {
+    font-size: 24px; font-weight: 600; letter-spacing: 0.36em;
+    color: rgba(235, 224, 200, 0.7);
+    margin-bottom: 34px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.95);
+  }
+  .quote-line-1 {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 50px; font-weight: 600; letter-spacing: 0.14em;
+    color: #E8E6E1; line-height: 1.3;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.95);
+  }
+  .quote-divider {
+    width: 340px; height: 2px; margin: 30px 0 28px;
+    background: linear-gradient(90deg, transparent, #F0C462, transparent);
+    box-shadow: 0 0 14px rgba(240, 196, 98, 0.7);
+  }
+  .quote-line-2 {
+    font-family: "NotoSerifLocal", "Noto Serif SC", serif;
+    font-size: 86px; font-weight: 900; letter-spacing: 0.14em;
+    color: #F4C965; line-height: 1.2;
+    text-shadow: 0 6px 34px rgba(0,0,0,0.95), 0 0 32px rgba(244, 201, 101, 0.36);
+  }
+  /* Two-Line Glass Decision Verdict Cards */
+  #badges-layer {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  }
+  .verdict-card {
+    position: absolute;
+    min-width: 248px;
+    padding: 18px 34px;
+    background: rgba(8, 14, 26, 0.96);
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 18px 46px rgba(0,0,0,0.86);
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+  .verdict-card.red { border-top: 4px solid #FF5C5C; }
+  .verdict-card.green { border-top: 4px solid #38E89A; }
+  .verdict-card.gold { border-top: 4px solid #F7CE5B; }
+  .verdict-city {
+    font-size: 26px; font-weight: 700; letter-spacing: 0.14em;
+    color: rgba(242, 245, 250, 0.88);
+    margin-bottom: 6px;
+  }
+  .verdict-status {
+    font-size: 38px; font-weight: 900; letter-spacing: 0.12em;
+  }
+  .verdict-card.red .verdict-status { color: #FF7070; text-shadow: 0 0 20px rgba(255,85,85,0.58); }
+  .verdict-card.green .verdict-status { color: #4ADE80; text-shadow: 0 0 20px rgba(74,222,128,0.58); }
+  .verdict-card.gold .verdict-status { color: #FCD34D; text-shadow: 0 0 20px rgba(252,211,77,0.58); }
+  /* Soft radial darkening veil */
+  #veil {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 48%, rgba(6, 11, 22, 0.74) 0%, rgba(5, 9, 18, 0.62) 60%, rgba(4, 7, 14, 0.85) 100%);
+    opacity: 0;
+  }
+  /* Flash overlay for shockwave */
+  #flash {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 45% 48%, rgba(255, 115, 70, 0.72), rgba(165, 26, 26, 0.45) 55%, rgba(10, 14, 24, 0.2));
+    opacity: 0;
+  }
+  /* Watermark removed for clean cinema framing */
+  #watermark { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="mapCanvas" width="1920" height="1080"></canvas>
+  <canvas id="fxCanvas" width="1920" height="1080"></canvas>
+  <div id="veil"></div>
+  <div id="flash"></div>
+  <div class="vignette"></div>
+
+  <div id="overlay">
+    <div id="watermark">架空世界 · 模板原型A 示例</div>
+
+    <div id="hud-left">
+      <div id="hud-chapter">世界推演</div>
+      <div id="hud-subcode">EARTH / 06 / 01</div>
+    </div>
+    <div id="hud-right">
+      <div id="hud-clock">架空世界 06</div>
+      <div id="hud-disclaimer">架空推演 · 纯属虚构</div>
+    </div>
+
+    <div id="title-card">
+      <div class="title-kicker">假如<span class="mini-flag-title" id="title-flag"></span>美国</div>
+      <div class="title-hero">突然消失</div>
+      <div id="title-rule"></div>
+      <div id="title-sub">世界会变成什么样？</div>
+    </div>
+
+    <div id="center-stamp">
+      <div id="center-stamp-text">美利坚合众国</div>
+      <div id="center-stamp-rule"></div>
+      <div id="center-stamp-sub"></div>
+    </div>
+
+    <div id="waveform-pill">
+      <div id="waveform-bars"></div>
+      <div id="waveform-status">华盛顿 · 无应答</div>
+    </div>
+
+    <div id="chairs-panel">
+      <div id="chairs-title">联合国安全理事会</div>
+      <div id="chairs-row"></div>
+    </div>
+
+    <div id="badges-layer"></div>
+
+    <div id="quote-card">
+      <div class="quote-kicker">跨大西洋金融观察 · 第 6 个月</div>
+      <div class="quote-line-1">旧秩序一夜就能消失</div>
+      <div class="quote-divider"></div>
+      <div class="quote-line-2">新货币没法一夜建成</div>
+    </div>
+
+    <div id="subtitle"></div>
+
+    <div id="progress-wrap">
+      <div id="progress-track"></div>
+      <div id="progress-fill"></div>
+      <div id="progress-head"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./d3-array.min.js"></script>
+<script src="./d3-geo.min.js"></script>
+<script src="./topojson-client.min.js"></script>
+<script>
+const W = 1920, H = 1080;
+const DURATION = 36.0;
+
+// ---- Beat-Sync Grid (from video-shotcraft/references/music-beat-sync.md) ----
+// Verified against V2 extracted BGM (demo-a/analysis/beat_data.json):
+// BPM = 108.05 | T = 0.55531s | SOURCE_BEAT0 = 0.24270s | mean_abs_ms = 10.02ms
+const SOURCE_BEAT0 = 0.24270;
+const BEAT_INT = 0.55531;
+const OUTPUT_AUDIO_OFFSET_SEC = 0.0; // updated only if post-render audit shows systematic offset
+const beatT = (n) => SOURCE_BEAT0 + OUTPUT_AUDIO_OFFSET_SEC + n * BEAT_INT;
+
+// Exact integer-beat structural anchors
+const B_OPEN = beatT(0);      //  0.243s — title card open
+const B_SUB_HIT = beatT(4);   //  2.464s — title sub-hook settle
+const B_COUNT = beatT(8);     //  4.685s — cut to US countdown baseline
+const B_DROP = beatT(16);     //  9.128s — #1 SLAM: US void shockwave (real kick transient @9.110s!)
+const B_HOTLINE = beatT(22);  // 12.460s — cut to Atlantic hotline waveform
+const B_CHAIRS = beatT(30);   // 16.902s — cut to UNSC 5 chairs (stagger b30..b34)
+const B_REALIGN = beatT(38);  // 21.345s — cut to Eurasia verdict cards (stagger b40..b42)
+const B_QUOTE = beatT(48);    // 26.898s — borderless cinema quote poster
+const B_PING = beatT(56);     // 31.340s — #2 SLAM: Reboot radar ping twist
+const B_END = beatT(64);      // 35.783s — closing hold
+
+// Continuous beat phase [0..1) and sharp decaying beat pulse (element-layer only!)
+const beatPhase = (t) => {
+  const b = (t - (SOURCE_BEAT0 + OUTPUT_AUDIO_OFFSET_SEC)) / BEAT_INT;
+  return b - Math.floor(b);
+};
+const beatPulse = (t, decay = 7.5) => {
+  if (t < B_DROP - 0.1) return 0; // quiet build before drop
+  return Math.exp(-beatPhase(t) * decay);
+};
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const invLerp = (a, b, v) => clamp((v - a) / (b - a), 0, 1);
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOutCubic = t => {
+  t = clamp(t);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+const fadeWindow = (t, tIn, tOut, fadeIn = 0.4, fadeOut = 0.4) => {
+  if (t <= tIn || t >= tOut) return 0;
+  const a = fadeIn > 0 ? smooth((t - tIn) / fadeIn) : 1;
+  const b = fadeOut > 0 ? smooth((tOut - t) / fadeOut) : 1;
+  return Math.min(a, b);
+};
+
+const FLAG_SVG = {
+  us: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#B22234"/><g fill="#fff"><rect y="3.08" width="60" height="3.08"/><rect y="9.23" width="60" height="3.08"/><rect y="15.38" width="60" height="3.08"/><rect y="21.54" width="60" height="3.08"/><rect y="27.69" width="60" height="3.08"/><rect y="33.85" width="60" height="3.08"/></g><rect width="26" height="21.54" fill="#2A3474"/><g fill="#fff"><circle cx="4.5" cy="4.2" r="1.15"/><circle cx="10.5" cy="4.2" r="1.15"/><circle cx="16.5" cy="4.2" r="1.15"/><circle cx="22" cy="4.2" r="1.15"/><circle cx="7.5" cy="8.5" r="1.15"/><circle cx="13.5" cy="8.5" r="1.15"/><circle cx="19.5" cy="8.5" r="1.15"/><circle cx="4.5" cy="12.8" r="1.15"/><circle cx="10.5" cy="12.8" r="1.15"/><circle cx="16.5" cy="12.8" r="1.15"/><circle cx="22" cy="12.8" r="1.15"/><circle cx="7.5" cy="17.1" r="1.15"/><circle cx="13.5" cy="17.1" r="1.15"/><circle cx="19.5" cy="17.1" r="1.15"/></g></svg>`,
+  gb: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#012169"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#C8102E" stroke-width="4.5"/><path d="M30 0 V40 M0 20 H60" stroke="#fff" stroke-width="12"/><path d="M30 0 V40 M0 20 H60" stroke="#C8102E" stroke-width="7"/></svg>`,
+  fr: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg>`,
+  de: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="13.4" fill="#111"/><rect y="13.3" width="60" height="13.4" fill="#DD0000"/><rect y="26.6" width="60" height="13.4" fill="#FFCE00"/></svg>`,
+  cn: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#DE2910"/><polygon points="12,5 14.3,12 7,7.7 17,7.7 9.7,12" fill="#FFDE00"/><circle cx="22" cy="5.5" r="1.4" fill="#FFDE00"/><circle cx="25" cy="9.5" r="1.4" fill="#FFDE00"/><circle cx="25" cy="14.5" r="1.4" fill="#FFDE00"/><circle cx="21.5" cy="18.2" r="1.4" fill="#FFDE00"/></svg>`,
+  ru: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="13.4" fill="#fff"/><rect y="13.3" width="60" height="13.4" fill="#0039A6"/><rect y="26.6" width="60" height="13.4" fill="#D52B1E"/></svg>`,
+  eu: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#003399"/><g fill="#FFCC00"><circle cx="30" cy="8" r="1.6"/><circle cx="36" cy="9.6" r="1.6"/><circle cx="40.4" cy="14" r="1.6"/><circle cx="42" cy="20" r="1.6"/><circle cx="40.4" cy="26" r="1.6"/><circle cx="36" cy="30.4" r="1.6"/><circle cx="30" cy="32" r="1.6"/><circle cx="24" cy="30.4" r="1.6"/><circle cx="19.6" cy="26" r="1.6"/><circle cx="18" cy="20" r="1.6"/><circle cx="19.6" cy="14" r="1.6"/><circle cx="24" cy="9.6" r="1.6"/></g></svg>`,
+  in: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="13.4" fill="#FF9933"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.6" width="60" height="13.4" fill="#138808"/><circle cx="30" cy="20" r="4.2" fill="none" stroke="#000080" stroke-width="1.2"/></svg>`
+};
+
+document.getElementById("title-flag").innerHTML = FLAG_SVG.us;
+
+// Waveform bars
+const wfBarsEl = document.getElementById("waveform-bars");
+const WF_COUNT = 24;
+for (let i = 0; i < WF_COUNT; i++) {
+  const b = document.createElement("div");
+  b.className = "wf-bar";
+  b.style.height = "10px";
+  wfBarsEl.appendChild(b);
+}
+
+// Hero-scale beveled UNSC 5 Chairs
+const CHAIRS = [
+  { flag: "gb", name: "英国", empty: false },
+  { flag: "fr", name: "法国", empty: false },
+  { flag: "us", name: "美国", empty: true },
+  { flag: "cn", name: "中国", empty: false },
+  { flag: "ru", name: "俄罗斯", empty: false }
+];
+const chairsRow = document.getElementById("chairs-row");
+for (const c of CHAIRS) {
+  const div = document.createElement("div");
+  div.className = "chair-item" + (c.empty ? " empty-seat" : "");
+  const gradId = `cg-${c.flag}`;
+  const chairSvg = c.empty ? `
+    <svg width="204" height="190" viewBox="0 0 204 190" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="redGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="5.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#redGlow)">
+        <rect x="42" y="18" width="120" height="82" rx="14" fill="rgba(75,10,16,0.42)" stroke="rgba(255,84,78,0.88)" stroke-width="3.5"/>
+        <rect x="20" y="76" width="18" height="58" rx="6" fill="rgba(65,10,16,0.48)" stroke="rgba(255,84,78,0.8)" stroke-width="3"/>
+        <rect x="166" y="76" width="18" height="58" rx="6" fill="rgba(65,10,16,0.48)" stroke="rgba(255,84,78,0.8)" stroke-width="3"/>
+        <rect x="38" y="106" width="128" height="28" rx="8" fill="rgba(60,8,14,0.52)" stroke="rgba(255,84,78,0.88)" stroke-width="3.5"/>
+        <path d="M50 134 V178 M154 134 V178 M50 162 H154" stroke="rgba(255,84,78,0.75)" stroke-width="5.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  ` : `
+    <svg width="204" height="190" viewBox="0 0 204 190" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FCE6A6"/>
+          <stop offset="48%" stop-color="#DCA642"/>
+          <stop offset="100%" stop-color="#8C5D18"/>
+        </linearGradient>
+      </defs>
+      <rect x="42" y="18" width="120" height="82" rx="14" fill="url(#${gradId})" stroke="#FFF2C4" stroke-width="2" stroke-opacity="0.65"/>
+      <rect x="58" y="32" width="88" height="52" rx="8" fill="rgba(255,244,206,0.18)" stroke="rgba(255,244,206,0.34)" stroke-width="1.5"/>
+      <rect x="20" y="76" width="18" height="58" rx="6" fill="url(#${gradId})" stroke="#FFF2C4" stroke-width="1.5" stroke-opacity="0.5"/>
+      <rect x="166" y="76" width="18" height="58" rx="6" fill="url(#${gradId})" stroke="#FFF2C4" stroke-width="1.5" stroke-opacity="0.5"/>
+      <rect x="38" y="106" width="128" height="28" rx="8" fill="url(#${gradId})" stroke="#FFF2C4" stroke-width="1.8" stroke-opacity="0.6"/>
+      <path d="M50 134 V178 M154 134 V178 M50 162 H154" stroke="#C89336" stroke-width="6.5" stroke-linecap="round"/>
+    </svg>
+  `;
+  div.innerHTML = `
+    ${chairSvg}
+    <div class="chair-meta">
+      <span class="mini-flag-chair">${FLAG_SVG[c.flag]}</span>
+      <div class="chair-name ${c.empty ? "empty" : ""}">${c.name}</div>
+      ${c.empty ? `<div class="chair-tag">席位空缺</div>` : `<div style="height:31px"></div>`}
+    </div>
+  `;
+  chairsRow.appendChild(div);
+}
+
+// ---- Map Canvas & Data ----
+const mapCanvas = document.getElementById("mapCanvas");
+const mapCtx = mapCanvas.getContext("2d");
+const fxCanvas = document.getElementById("fxCanvas");
+const fxCtx = fxCanvas.getContext("2d");
+
+let countries = [];
+let countryById = new Map();
+let noisePattern = null;
+
+function buildNoisePattern() {
+  const c = document.createElement("canvas");
+  c.width = 160; c.height = 160;
+  const g = c.getContext("2d");
+  const img = g.createImageData(160, 160);
+  let seed = 4219;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 128 + Math.floor((rnd() - 0.5) * 90);
+    img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v; img.data[i+3] = 20;
+  }
+  g.putImageData(img, 0, 0);
+  noisePattern = mapCtx.createPattern(c, "repeat");
+}
+
+const CITIES = {
+  dc: { lon: -77.04, lat: 38.9, label: "华盛顿" },
+  nyc: { lon: -74.0, lat: 40.71, label: "纽约" },
+  bos: { lon: -71.06, lat: 42.36, label: "波士顿" },
+  chi: { lon: -87.63, lat: 41.88, label: "芝加哥" },
+  det: { lon: -83.05, lat: 42.33, label: "底特律" },
+  atl: { lon: -84.39, lat: 33.75, label: "亚特兰大" },
+  mia: { lon: -80.19, lat: 25.76, label: "迈阿密" },
+  hou: { lon: -95.37, lat: 29.76, label: "休斯敦" },
+  dal: { lon: -96.8, lat: 32.78, label: "达拉斯" },
+  den: { lon: -104.99, lat: 39.74, label: "丹佛" },
+  phx: { lon: -112.07, lat: 33.45, label: "凤凰城" },
+  la: { lon: -118.24, lat: 34.05, label: "洛杉矶" },
+  sf: { lon: -122.42, lat: 37.77, label: "旧金山" },
+  sea: { lon: -122.33, lat: 47.61, label: "西雅图" },
+  lon: { lon: -0.12, lat: 51.5, label: "伦敦" },
+  par: { lon: 2.35, lat: 48.86, label: "巴黎" },
+  bru: { lon: 4.35, lat: 50.85, label: "布鲁塞尔" },
+  ber: { lon: 13.4, lat: 52.52, label: "柏林" },
+  mos: { lon: 37.62, lat: 55.75, label: "莫斯科" },
+  pek: { lon: 116.4, lat: 39.9, label: "北京" },
+  sha: { lon: 121.47, lat: 31.23, label: "上海" },
+  tok: { lon: 139.69, lat: 35.69, label: "东京" },
+  del: { lon: 77.21, lat: 28.61, label: "新德里" },
+  riy: { lon: 46.67, lat: 24.71, label: "利雅得" },
+  rio: { lon: -43.17, lat: -22.91, label: "里约" }
+};
+
+// Secondary US constellation points for the reboot twist
+const US_CONSTELLATION = [
+  [-74.0,40.71],[-71.06,42.36],[-87.63,41.88],[-83.05,42.33],[-84.39,33.75],
+  [-80.19,25.76],[-95.37,29.76],[-96.8,32.78],[-104.99,39.74],[-112.07,33.45],
+  [-118.24,34.05],[-122.42,37.77],[-122.33,47.61],[-93.26,44.98],[-90.2,38.63],
+  [-86.78,36.16],[-81.69,41.5],[-75.17,39.95],[-94.58,39.1],[-97.52,35.47],
+  [-111.89,40.76],[-115.14,36.17],[-106.65,35.08],[-122.68,45.52],[-90.07,29.95],
+  [-80.84,35.23],[-82.99,39.96],[-89.4,43.07]
+];
+
+// Camera keyframes locked to exact beatT(n) anchors!
+const CAM_KEYS = [
+  [0.0,     -15, 28, 390],
+  [B_COUNT, -15, 28, 420],
+  [B_COUNT + 0.55, -96, 38, 1520],
+  [B_DROP - 0.05,  -96, 38, 1620],
+  [B_DROP + 1.4,   -90, 38, 1280],
+  [B_HOTLINE,      -37, 46, 1180],
+  [B_CHAIRS - 0.2, -28, 44, 1120],
+  [B_REALIGN,       54, 38, 860],
+  [B_QUOTE,         15, 32, 480],
+  [B_PING,         -95, 38, 1460],
+  [DURATION,       -95, 38, 1560]
+];
+
+function getCamera(t) {
+  if (t <= CAM_KEYS[0][0]) return CAM_KEYS[0].slice(1);
+  for (let i = 0; i < CAM_KEYS.length - 1; i++) {
+    const a = CAM_KEYS[i], b = CAM_KEYS[i + 1];
+    if (t <= b[0]) {
+      const k = easeInOutCubic((t - a[0]) / (b[0] - a[0]));
+      if (i === 1) {
+        const snap = smooth((t - B_COUNT) / 0.45);
+        return [lerp(a[1], b[1], snap), lerp(a[2], b[2], snap), lerp(a[3], b[3], snap)];
+      }
+      return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)];
+    }
+  }
+  return CAM_KEYS[CAM_KEYS.length - 1].slice(1);
+}
+
+const ID_US = "840", ID_GB = "826", ID_FR = "250", ID_DE = "276",
+      ID_CN = "156", ID_RU = "643", ID_IN = "356", ID_ES = "724",
+      ID_IT = "380", ID_PL = "616", ID_BE = "056", ID_SA = "682";
+
+// High-saturation backlit glass flag texture fills
+function fillCountryFlag(ctx, feature, path, id, alpha = 1) {
+  const b = path.bounds(feature);
+  const x0 = b[0][0], y0 = b[0][1], w = Math.max(1, b[1][0] - x0), h = Math.max(1, b[1][1] - y0);
+  ctx.save();
+  ctx.beginPath();
+  path(feature);
+  ctx.clip();
+  ctx.globalAlpha = alpha;
+  if (id === ID_US) {
+    ctx.fillStyle = "#B81E2D";
+    ctx.fillRect(x0, y0, w, h);
+    const sh = h / 13;
+    ctx.fillStyle = "#F0E9DC";
+    for (let i = 1; i < 13; i += 2) ctx.fillRect(x0, y0 + i * sh, w, sh);
+    ctx.fillStyle = "#1D3B82";
+    ctx.fillRect(x0, y0, w * 0.44, sh * 7);
+    ctx.fillStyle = "#FFF9EC";
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 6; c++) {
+        ctx.beginPath();
+        ctx.arc(x0 + (c + 0.6) * (w * 0.44 / 6.2), y0 + (r + 0.6) * (sh * 7 / 5.2), Math.max(1.8, Math.min(w,h)*0.0085), 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  } else if (id === ID_GB) {
+    ctx.fillStyle = "#15388C"; ctx.fillRect(x0, y0, w, h);
+    ctx.strokeStyle = "#F2EEE6"; ctx.lineWidth = Math.min(w,h)*0.18;
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0+w,y0+h); ctx.moveTo(x0+w,y0); ctx.lineTo(x0,y0+h); ctx.stroke();
+    ctx.strokeStyle = "#D42030"; ctx.lineWidth = Math.min(w,h)*0.09; ctx.stroke();
+    ctx.strokeStyle = "#F2EEE6"; ctx.lineWidth = Math.min(w,h)*0.24;
+    ctx.beginPath(); ctx.moveTo(x0+w*0.5,y0); ctx.lineTo(x0+w*0.5,y0+h); ctx.moveTo(x0,y0+h*0.5); ctx.lineTo(x0+w,y0+h*0.5); ctx.stroke();
+    ctx.strokeStyle = "#D42030"; ctx.lineWidth = Math.min(w,h)*0.13; ctx.stroke();
+  } else if (id === ID_FR) {
+    ctx.fillStyle = "#1A44A8"; ctx.fillRect(x0, y0, w/3, h);
+    ctx.fillStyle = "#F0EAE0"; ctx.fillRect(x0+w/3, y0, w/3, h);
+    ctx.fillStyle = "#D62839"; ctx.fillRect(x0+2*w/3, y0, w/3, h);
+  } else if (id === ID_DE) {
+    ctx.fillStyle = "#1C212A"; ctx.fillRect(x0, y0, w, h/3);
+    ctx.fillStyle = "#C91F24"; ctx.fillRect(x0, y0+h/3, w, h/3);
+    ctx.fillStyle = "#E8B024"; ctx.fillRect(x0, y0+2*h/3, w, h/3);
+  } else if (id === ID_CN) {
+    const grad = ctx.createRadialGradient(x0+w*0.55, y0+h*0.48, w*0.05, x0+w*0.5, y0+h*0.5, w*0.65);
+    grad.addColorStop(0, "#DC2828");
+    grad.addColorStop(1, "#8E1216");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x0, y0, w, h);
+  } else if (id === ID_SA) {
+    ctx.fillStyle = "#1A6B4A";
+    ctx.fillRect(x0, y0, w, h);
+  }
+  // Darker editorial vignette glaze on US flag so bright stripes never swallow labels/gold arcs
+  const lum = ctx.createRadialGradient(x0+w*0.5, y0+h*0.45, 0, x0+w*0.5, y0+h*0.5, Math.max(w,h)*0.6);
+  lum.addColorStop(0, id === ID_US ? "rgba(18,12,24,0.22)" : "rgba(255,242,210,0.20)");
+  lum.addColorStop(1, id === ID_US ? "rgba(5,9,20,0.58)" : "rgba(6,12,24,0.38)");
+  ctx.fillStyle = lum;
+  ctx.globalAlpha = 1;
+  ctx.fillRect(x0, y0, w, h);
+  if (noisePattern) {
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = noisePattern;
+    ctx.fillRect(x0, y0, w, h);
+  }
+  ctx.restore();
+}
+
+function drawArc(ctx, projection, a, b, progress, color, width = 2.6, options = {}) {
+  const { dashed = false, plane = false, glow = 14, alpha = 1, additive = false } = options;
+  if (progress <= 0 || alpha <= 0) return;
+  const interp = d3.geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
+  const steps = 48;
+  const maxStep = Math.floor(steps * clamp(progress));
+  if (maxStep < 1) return;
+
+  ctx.save();
+  if (additive) ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  if (dashed) ctx.setLineDash([9, 7]);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = glow;
+  ctx.beginPath();
+  let lastPt = null, prevPt = null;
+  for (let i = 0; i <= maxStep; i++) {
+    const p = projection(interp(i / steps));
+    if (!p) continue;
+    if (i === 0) ctx.moveTo(p[0], p[1]);
+    else ctx.lineTo(p[0], p[1]);
+    prevPt = lastPt;
+    lastPt = p;
+  }
+  ctx.stroke();
+
+  if (plane && lastPt && prevPt) {
+    const ang = Math.atan2(lastPt[1] - prevPt[1], lastPt[0] - prevPt[0]);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.setLineDash([]);
+    ctx.translate(lastPt[0], lastPt[1]);
+    ctx.rotate(ang);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(13, 0);
+    ctx.lineTo(-8, -7);
+    ctx.lineTo(-3.5, 0);
+    ctx.lineTo(-8, 7);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCityNode(ctx, projection, city, color = "#F5C469", showLabel = true, pulse = 0, radius = 6, labelOffset = [14, -2]) {
+  const p = projection([city.lon, city.lat]);
+  if (!p) return;
+  ctx.save();
+  if (pulse > 0) {
+    const pr = radius + pulse * 44;
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = (1 - pulse) * 0.72;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(p[0], p[1], pr, 0, Math.PI * 2); ctx.stroke();
+  }
+  // Halo + white-hot core
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 22;
+  ctx.beginPath(); ctx.arc(p[0], p[1], radius * 1.9, 0, Math.PI * 2); ctx.fill();
+
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(p[0], p[1], radius, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#FFFDF6";
+  ctx.beginPath(); ctx.arc(p[0], p[1], radius * 0.48, 0, Math.PI * 2); ctx.fill();
+
+  if (showLabel) {
+    const lx = p[0] + labelOffset[0], ly = p[1] + labelOffset[1];
+    ctx.font = "700 22px 'NotoSansLocal', sans-serif";
+    const tw = ctx.measureText(city.label).width;
+    const padX = 12, ph = 32;
+    const rx = labelOffset[0] < 0 ? lx - tw - padX : lx - padX;
+    const ry = ly - ph / 2;
+    ctx.fillStyle = "rgba(8, 14, 26, 0.88)";
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.92;
+    ctx.lineWidth = 1.25;
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, tw + padX * 2, ph, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#F8F4EC";
+    ctx.textAlign = labelOffset[0] < 0 ? "right" : "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(city.label, lx, ly + 1);
+  }
+  ctx.restore();
+  return p;
+}
+
+function setSubtitle(el, flagKey, text, alpha) {
+  if (alpha <= 0.01 || !text) { el.style.opacity = "0"; return; }
+  el.style.opacity = alpha.toFixed(3);
+  el.innerHTML = (flagKey && FLAG_SVG[flagKey] ? `<span class="mini-flag">${FLAG_SVG[flagKey]}</span>` : "") + `<span>${text}</span>`;
+}
+
+// ---- Deterministic Frame Render ----
+window.renderFrame = function(t) {
+  if (!countries.length) return;
+  t = clamp(t, 0, DURATION);
+
+  const [camLon, camLat, camScale] = getCamera(t);
+  const projection = d3.geoNaturalEarth1()
+    .center([camLon, camLat])
+    .scale(camScale)
+    .translate([W / 2, H / 2]);
+  const path = d3.geoPath(projection, mapCtx);
+
+  mapCtx.clearRect(0, 0, W, H);
+  fxCtx.clearRect(0, 0, W, H);
+
+  // Subtle ocean graticule
+  mapCtx.save();
+  mapCtx.beginPath();
+  path(d3.geoGraticule10());
+  mapCtx.strokeStyle = "rgba(130, 175, 235, 0.075)";
+  mapCtx.lineWidth = 1;
+  mapCtx.stroke();
+  mapCtx.restore();
+
+  const usDisappeared = t >= B_DROP;
+  const flashWave = Math.max(
+    fadeWindow(t, B_DROP - 0.05, B_DROP + 0.78, 0.04, 0.65),
+    fadeWindow(t, B_PING - 0.04, B_PING + 0.50, 0.04, 0.42) * 0.42
+  );
+  const bPulse = beatPulse(t, 7.0);
+
+  // 1. Base landmass — lifted slate-blue tone for strong figure-ground separation!
+  for (const f of countries) {
+    const id = String(f.id).padStart(3, "0");
+    if (id === ID_US && usDisappeared) continue;
+    mapCtx.beginPath();
+    path(f);
+    mapCtx.fillStyle = "#1E2D44";
+    mapCtx.fill();
+    mapCtx.strokeStyle = "rgba(92, 122, 162, 0.42)";
+    mapCtx.lineWidth = 0.95;
+    mapCtx.stroke();
+  }
+
+  // 2. US Faction or Void Hole with soft atmospheric rim glow (NO harsh uniform red stroke!)
+  const usF = countryById.get(ID_US);
+  if (usF) {
+    if (!usDisappeared) {
+      fillCountryFlag(mapCtx, usF, path, ID_US, t < 4.0 ? 0.68 : 0.96);
+      mapCtx.save();
+      mapCtx.beginPath(); path(usF);
+      mapCtx.shadowColor = "rgba(240, 196, 98, 0.55)";
+      mapCtx.shadowBlur = 14;
+      mapCtx.strokeStyle = "rgba(255, 224, 150, 0.72)";
+      mapCtx.lineWidth = 1.6;
+      mapCtx.stroke();
+      mapCtx.restore();
+    } else {
+      // Soft atmospheric outer glow + pitch-black cutout void
+      mapCtx.save();
+      mapCtx.beginPath(); path(usF);
+      mapCtx.fillStyle = "#03060C";
+      mapCtx.fill();
+      const rimBlur = t >= 31.5 ? 28 + Math.sin(t * 6) * 8 : 22;
+      mapCtx.shadowColor = "rgba(235, 58, 52, 0.62)";
+      mapCtx.shadowBlur = rimBlur;
+      mapCtx.strokeStyle = t >= 31.5 ? "rgba(255, 110, 100, 0.78)" : "rgba(235, 78, 70, 0.58)";
+      mapCtx.lineWidth = 1.5;
+      mapCtx.stroke();
+      mapCtx.restore();
+    }
+  }
+
+  // Title ambient tint (China red + EU blue)
+  if (t < B_COUNT + 0.2) {
+    const a = 1 - invLerp(B_COUNT - 0.25, B_COUNT + 0.2, t);
+    const cnF = countryById.get(ID_CN);
+    if (cnF) fillCountryFlag(mapCtx, cnF, path, ID_CN, 0.62 * a);
+    for (const eid of [ID_GB, ID_FR, ID_DE, ID_ES, ID_IT, ID_PL]) {
+      const f = countryById.get(eid);
+      if (f) {
+        mapCtx.save(); mapCtx.beginPath(); path(f);
+        mapCtx.fillStyle = `rgba(52, 118, 212, ${0.52 * a})`; mapCtx.fill();
+        mapCtx.restore();
+      }
+    }
+  }
+
+  // Hotline phase: highlight UK only (keep neighbors muted navy for clean focus)
+  if (t >= B_HOTLINE - 0.2 && t < B_CHAIRS + 0.2) {
+    const a = fadeWindow(t, B_HOTLINE - 0.2, B_CHAIRS + 0.2, 0.35, 0.35);
+    const gbF = countryById.get(ID_GB);
+    if (gbF) fillCountryFlag(mapCtx, gbF, path, ID_GB, 0.96 * a);
+  }
+
+  // Realignment phase: focus EU blue + China red + Saudi green!
+  if (t >= B_REALIGN - 0.2 && t < B_QUOTE + 0.2) {
+    const a = fadeWindow(t, B_REALIGN - 0.2, B_QUOTE + 0.2, 0.4, 0.4);
+    for (const eid of [ID_FR, ID_DE, ID_ES, ID_IT, ID_PL, ID_BE, ID_GB]) {
+      const f = countryById.get(eid);
+      if (f) {
+        mapCtx.save(); mapCtx.beginPath(); path(f);
+        mapCtx.fillStyle = `rgba(42, 116, 214, ${0.72 * a})`; mapCtx.fill();
+        mapCtx.strokeStyle = `rgba(140, 195, 255, ${0.45 * a})`; mapCtx.lineWidth = 1.2; mapCtx.stroke();
+        mapCtx.restore();
+      }
+    }
+    const cnF = countryById.get(ID_CN);
+    if (cnF) fillCountryFlag(mapCtx, cnF, path, ID_CN, 0.95 * a);
+    const saF = countryById.get(ID_SA);
+    if (saF) fillCountryFlag(mapCtx, saF, path, ID_SA, 0.85 * a);
+  }
+
+  // ---- FX Layer ----
+  if (t < B_COUNT + 0.3) {
+    const a = fadeWindow(t, 0, B_COUNT + 0.3, 0.35, 0.4);
+    const p = smooth(t / (B_SUB_HIT + 0.6));
+    drawArc(fxCtx, projection, CITIES.dc, CITIES.lon, p, "#F2C45A", 2.4, { alpha: 0.58 * a, additive: true });
+    drawArc(fxCtx, projection, CITIES.dc, CITIES.tok, p * 0.9, "#69B5FF", 2.0, { alpha: 0.45 * a, additive: true });
+    drawArc(fxCtx, projection, CITIES.pek, CITIES.par, p * 0.85, "#F0564A", 2.2, { alpha: 0.52 * a, additive: true });
+    drawArc(fxCtx, projection, CITIES.dc, CITIES.rio, p * 0.8, "#F2C45A", 1.8, { alpha: 0.38 * a, additive: true });
+  }
+
+  // Dense luminous US hub-and-spoke additive network (B_COUNT..B_DROP)
+  if (t >= B_COUNT && t < B_DROP + 0.05) {
+    const a = fadeWindow(t, B_COUNT, B_DROP + 0.05, 0.25, 0.12);
+    const p = smooth((t - B_COUNT) / (BEAT_INT * 3));
+    const pairs = [
+      [CITIES.dc, CITIES.nyc], [CITIES.dc, CITIES.bos], [CITIES.dc, CITIES.chi],
+      [CITIES.dc, CITIES.atl], [CITIES.dc, CITIES.mia], [CITIES.dc, CITIES.hou],
+      [CITIES.dc, CITIES.dal], [CITIES.dc, CITIES.den], [CITIES.dc, CITIES.la],
+      [CITIES.chi, CITIES.sea], [CITIES.chi, CITIES.den], [CITIES.chi, CITIES.dal],
+      [CITIES.chi, CITIES.det], [CITIES.chi, CITIES.sf], [CITIES.chi, CITIES.la],
+      [CITIES.dal, CITIES.la], [CITIES.dal, CITIES.phx], [CITIES.dal, CITIES.mia],
+      [CITIES.hou, CITIES.atl], [CITIES.hou, CITIES.phx], [CITIES.sea, CITIES.sf],
+      [CITIES.sf, CITIES.la], [CITIES.den, CITIES.sea], [CITIES.den, CITIES.sf],
+      [CITIES.nyc, CITIES.chi], [CITIES.nyc, CITIES.mia], [CITIES.atl, CITIES.mia]
+    ];
+    for (const [c1, c2] of pairs) {
+      drawArc(fxCtx, projection, c1, c2, p, "#FFD078", 2.0, { glow: 16, alpha: 0.62 * a, additive: true });
+    }
+    const pulse = (t * 0.9) % 1;
+    // Key labeled hubs spaced cleanly with zero overlap!
+    drawCityNode(fxCtx, projection, CITIES.dc, "#FFE08A", true, pulse, 6.5, [16, -2]);
+    drawCityNode(fxCtx, projection, CITIES.chi, "#FFD078", true, 0, 5.5, [0, -24]);
+    drawCityNode(fxCtx, projection, CITIES.la, "#FFD078", true, 0, 5.5, [-14, 14]);
+    drawCityNode(fxCtx, projection, CITIES.sea, "#FFD078", true, 0, 5.0, [-14, -4]);
+    drawCityNode(fxCtx, projection, CITIES.dal, "#FFD078", true, 0, 5.0, [14, 2]);
+    for (const ck of ["nyc", "bos", "det", "atl", "mia", "hou", "den", "phx", "sf"]) {
+      drawCityNode(fxCtx, projection, CITIES[ck], "#FFCA6A", false, 0, 4.2);
+    }
+  }
+
+  // Shockwave ring + diverting airplanes (pinned to B_DROP real kick!)
+  if (t >= B_DROP && t < B_HOTLINE - 0.1) {
+    const u = (t - B_DROP) / (BEAT_INT * 4);
+    const p = projection([CITIES.dc.lon, CITIES.dc.lat]);
+    if (p && u <= 1) {
+      fxCtx.save();
+      const rad = 18 + easeOutCubic(u) * 900;
+      fxCtx.strokeStyle = `rgba(255, 118, 76, ${(1 - u) * 0.92})`;
+      fxCtx.lineWidth = 6 * (1 - u * 0.6);
+      fxCtx.shadowColor = "#FF453A";
+      fxCtx.shadowBlur = 28;
+      fxCtx.beginPath(); fxCtx.arc(p[0], p[1], rad, 0, Math.PI * 2); fxCtx.stroke();
+      fxCtx.restore();
+    }
+    const pFlight = smooth((t - B_DROP - 0.15) / (BEAT_INT * 3.5));
+    const voidFlights = [
+      [CITIES.lon, CITIES.dc, 0.62],
+      [CITIES.par, CITIES.nyc, 0.56],
+      [CITIES.tok, CITIES.la, 0.58],
+      [CITIES.rio, CITIES.mia, 0.60],
+      [CITIES.del, CITIES.chi, 0.48]
+    ];
+    for (const [src, dst, stop] of voidFlights) {
+      const prog = Math.min(stop, pFlight);
+      drawArc(fxCtx, projection, src, dst, prog, "#FF5E57", 2.8, { dashed: true, plane: true, alpha: 0.95 });
+      if (prog >= stop - 0.02) {
+        const pt = projection(d3.geoInterpolate([src.lon, src.lat], [dst.lon, dst.lat])(stop));
+        if (pt) {
+          fxCtx.save();
+          fxCtx.strokeStyle = "#FF3B30";
+          fxCtx.lineWidth = 3.5;
+          fxCtx.shadowColor = "#FF3B30";
+          fxCtx.shadowBlur = 14;
+          fxCtx.beginPath();
+          fxCtx.moveTo(pt[0]-9, pt[1]-9); fxCtx.lineTo(pt[0]+9, pt[1]+9);
+          fxCtx.moveTo(pt[0]+9, pt[1]-9); fxCtx.lineTo(pt[0]-9, pt[1]+9);
+          fxCtx.stroke();
+          fxCtx.restore();
+        }
+      }
+    }
+    drawCityNode(fxCtx, projection, CITIES.dc, "#FF524A", false, (t * 1.4) % 1, 6.5);
+  }
+
+  // Hotline London -> Washington (synced to B_HOTLINE..B_CHAIRS)
+  if (t >= B_HOTLINE - 0.1 && t < B_CHAIRS + 0.1) {
+    const a = fadeWindow(t, B_HOTLINE - 0.1, B_CHAIRS + 0.1, 0.3, 0.3);
+    const p = smooth((t - B_HOTLINE) / (BEAT_INT * 2.5));
+    drawArc(fxCtx, projection, CITIES.lon, CITIES.dc, p, "#FF645C", 3.4 + bPulse * 1.4, { glow: 18 + bPulse * 10, alpha: a, additive: true });
+    drawArc(fxCtx, projection, CITIES.par, CITIES.bru, smooth((t - B_HOTLINE - BEAT_INT) / BEAT_INT), "#6CD2FF", 2.2, { alpha: 0.72 * a });
+    drawCityNode(fxCtx, projection, CITIES.lon, "#6CD2FF", true, beatPhase(t), 7 + bPulse * 2, [18, -22]);
+    drawCityNode(fxCtx, projection, CITIES.par, "#F2C45A", true, 0, 5.5, [18, 22]);
+    drawCityNode(fxCtx, projection, CITIES.dc, "#FF524A", true, beatPhase(t), 7.5 + bPulse * 2.5, [18, 28]);
+  }
+
+  // Realignment arcs bypassing US void (synced to B_REALIGN..B_QUOTE)
+  if (t >= B_REALIGN - 0.1 && t < B_QUOTE + 0.1) {
+    const a = fadeWindow(t, B_REALIGN - 0.1, B_QUOTE + 0.1, 0.35, 0.35);
+    const p = smooth((t - B_REALIGN) / (BEAT_INT * 3));
+    drawArc(fxCtx, projection, CITIES.pek, CITIES.bru, p, "#36E694", 3.2 + bPulse * 1.0, { plane: true, glow: 16, alpha: a, additive: true });
+    drawArc(fxCtx, projection, CITIES.pek, CITIES.riy, p * 0.95, "#F2C45A", 2.8, { plane: true, glow: 14, alpha: a, additive: true });
+    drawArc(fxCtx, projection, CITIES.pek, CITIES.del, p * 0.9, "#F2C45A", 2.4, { glow: 12, alpha: 0.85 * a, additive: true });
+    drawArc(fxCtx, projection, CITIES.bru, CITIES.riy, p * 0.8, "#6CD2FF", 2.0, { alpha: 0.65 * a, additive: true });
+    drawCityNode(fxCtx, projection, CITIES.bru, "#FF5C5C", false, 0, 6.5 + bPulse * 1.5);
+    drawCityNode(fxCtx, projection, CITIES.pek, "#36E694", false, beatPhase(t), 7 + bPulse * 2);
+    drawCityNode(fxCtx, projection, CITIES.riy, "#F5C85B", false, 0, 6 + bPulse * 1.5);
+  }
+
+  // Twist: Exploding Constellation Reboot synced to B_PING (every beat rings pulse!)
+  if (t >= B_PING) {
+    const pDC = projection([CITIES.dc.lon, CITIES.dc.lat]);
+    const prog = smooth((t - B_PING) / (BEAT_INT * 5));
+    if (pDC) {
+      for (let k = 0; k < 3; k++) {
+        const beatPos = ((t - B_PING) / (BEAT_INT * 2)) - k * 0.33;
+        if (beatPos < 0) continue;
+        const u = beatPos % 1;
+        fxCtx.save();
+        fxCtx.strokeStyle = `rgba(255, 86, 80, ${(1 - u) * 0.92})`;
+        fxCtx.lineWidth = 3.4 * (1 - u * 0.5);
+        fxCtx.shadowColor = "#FF3B30";
+        fxCtx.shadowBlur = 24;
+        fxCtx.beginPath(); fxCtx.arc(pDC[0], pDC[1], 16 + u * 270, 0, Math.PI * 2); fxCtx.stroke();
+        fxCtx.restore();
+      }
+      // Constellation chords radiating outward across US void
+      for (let i = 0; i < US_CONSTELLATION.length; i++) {
+        const [lon, lat] = US_CONSTELLATION[i];
+        const delay = i * 0.025;
+        const localP = smooth((prog - delay) / 0.45);
+        if (localP <= 0) continue;
+        drawArc(fxCtx, projection, CITIES.dc, { lon, lat }, localP, "#FF6E66", 1.5, { glow: 12, alpha: 0.52 * localP, additive: true });
+        if (i % 2 === 0 && i > 0) {
+          const [plon, plat] = US_CONSTELLATION[i - 1];
+          drawArc(fxCtx, projection, { lon: plon, lat: plat }, { lon, lat }, localP, "#FFA298", 1.0, { glow: 8, alpha: 0.28 * localP, additive: true });
+        }
+        if (localP > 0.6) {
+          drawCityNode(fxCtx, projection, { lon, lat, label: "" }, "#FF8E88", false, 0, 3.6);
+        }
+      }
+      // Hot white-gold/pink hub cores for Reboot Ping surge!
+      drawCityNode(fxCtx, projection, CITIES.dc, "#FFE6DC", false, (t * 1.5) % 1, 11);
+      for (const ck of ["chi", "dal", "la", "nyc"]) {
+        drawCityNode(fxCtx, projection, CITIES[ck], "#FFD4B8", false, ((t * 1.2) % 1), 6.2);
+      }
+      fxCtx.save();
+      const lx = pDC[0] + 150, ly = pDC[1] - 68;
+      fxCtx.strokeStyle = "rgba(255,140,130,0.7)";
+      fxCtx.lineWidth = 1.5;
+      fxCtx.beginPath(); fxCtx.moveTo(pDC[0] + 14, pDC[1] - 8); fxCtx.lineTo(lx - 10, ly); fxCtx.stroke();
+      fxCtx.shadowColor = "rgba(0,0,0,0.98)"; fxCtx.shadowBlur = 12;
+      fxCtx.font = "700 28px 'NotoSansLocal', sans-serif";
+      fxCtx.fillStyle = "#FFF0EE";
+      fxCtx.textAlign = "left"; fxCtx.textBaseline = "middle";
+      fxCtx.fillText("华盛顿", lx, ly);
+      fxCtx.restore();
+    }
+  }
+
+  // ---- HTML HUD & Card Overlays ----
+  document.getElementById("flash").style.opacity = flashWave.toFixed(3);
+
+  const veilAlpha = Math.max(
+    fadeWindow(t, 0, B_COUNT + 0.15, 0.2, 0.4) * 0.42,
+    fadeWindow(t, B_CHAIRS - 0.1, B_REALIGN + 0.1, 0.3, 0.35) * 0.86,
+    fadeWindow(t, B_QUOTE - 0.1, B_PING + 0.1, 0.35, 0.35) * 0.72
+  );
+  document.getElementById("veil").style.opacity = veilAlpha.toFixed(3);
+
+  const pct = (t / DURATION) * 100;
+  document.getElementById("progress-fill").style.width = `${pct.toFixed(2)}%`;
+  document.getElementById("progress-head").style.left = `${pct.toFixed(2)}%`;
+
+  const chEl = document.getElementById("hud-chapter");
+  const subCodeEl = document.getElementById("hud-subcode");
+  const clkEl = document.getElementById("hud-clock");
+  if (t < B_COUNT) {
+    chEl.textContent = "世界推演"; subCodeEl.textContent = "EARTH / 06 / 01"; clkEl.textContent = "架空世界 06";
+  } else if (t < B_DROP) {
+    const step = Math.min(3, Math.floor((t - B_COUNT) / ((B_DROP - B_COUNT) / 4)));
+    chEl.textContent = "北美大陆"; subCodeEl.textContent = "EARTH / 06 / 02"; clkEl.textContent = `华盛顿时间 07:59:${56 + step}`;
+  } else if (t < B_HOTLINE) {
+    chEl.textContent = "大西洋"; subCodeEl.textContent = "EARTH / 06 / 03"; clkEl.textContent = "第 1 秒";
+  } else if (t < B_CHAIRS) {
+    chEl.textContent = "伦敦"; subCodeEl.textContent = "EARTH / 06 / 04"; clkEl.textContent = "第 5 分钟";
+  } else if (t < B_REALIGN) {
+    chEl.textContent = "纽约"; subCodeEl.textContent = "EARTH / 06 / 05"; clkEl.textContent = "第 6 小时";
+  } else if (t < B_QUOTE) {
+    chEl.textContent = "世界格局"; subCodeEl.textContent = "EARTH / 06 / 06"; clkEl.textContent = "第 3 天";
+  } else if (t < B_PING) {
+    chEl.textContent = "跨大西洋"; subCodeEl.textContent = "EARTH / 06 / 07"; clkEl.textContent = "第 6 个月";
+  } else {
+    const sec = 56 + Math.min(3, Math.floor((t - B_PING) / (BEAT_INT * 2)));
+    chEl.textContent = "信号来源"; subCodeEl.textContent = "EARTH / 06 / 08"; clkEl.textContent = `华盛顿时间 07:59:${sec}`;
+  }
+
+  // Title card (b0..b8)
+  document.getElementById("title-card").style.opacity = fadeWindow(t, 0.0, B_COUNT + 0.05, 0.25, 0.3).toFixed(3);
+  document.getElementById("title-rule").style.width = `${Math.round(easeOutCubic((t - B_OPEN) / (BEAT_INT * 2.5)) * 820)}px`;
+  document.getElementById("title-sub").style.opacity = smooth((t - B_SUB_HIT + 0.3) / 0.4).toFixed(3);
+
+  // Center stamp ("美利坚合众国" during B_COUNT..B_DROP, "美国消失" slammed on B_DROP!)
+  const stampEl = document.getElementById("center-stamp");
+  const stampTextEl = document.getElementById("center-stamp-text");
+  const stampRuleEl = document.getElementById("center-stamp-rule");
+  const stampSubEl = document.getElementById("center-stamp-sub");
+  if (t >= B_COUNT + 0.15 && t < B_DROP) {
+    stampEl.style.top = "78%";
+    stampEl.style.opacity = fadeWindow(t, B_COUNT + 0.15, B_DROP - 0.05, 0.3, 0.12).toFixed(3);
+    stampTextEl.textContent = "美利坚合众国";
+    stampTextEl.style.fontSize = "56px";
+    stampTextEl.style.paddingBottom = "4px";
+    stampRuleEl.style.width = "0px";
+    stampSubEl.textContent = "GLOBAL HUB NETWORK · ACTIVE";
+  } else if (t >= B_DROP && t < B_HOTLINE - 0.15) {
+    stampEl.style.top = "45%";
+    stampEl.style.opacity = fadeWindow(t, B_DROP, B_HOTLINE - 0.15, 0.12, 0.35).toFixed(3);
+    const slamScale = 1 + Math.exp(-(t - B_DROP) * 9) * 0.12;
+    stampEl.style.transform = `translateY(-50%) scale(${slamScale.toFixed(3)})`;
+    stampTextEl.textContent = "美国消失";
+    stampTextEl.style.fontSize = "108px";
+    stampTextEl.style.paddingBottom = "18px";
+    stampRuleEl.style.width = `${Math.round(easeOutCubic((t - B_DROP) / (BEAT_INT * 1.4)) * 580)}px`;
+    stampSubEl.textContent = "";
+  } else {
+    stampEl.style.opacity = "0";
+    stampEl.style.transform = "translateY(-50%)";
+  }
+
+  // Waveform pill (synced bounce on EVERY beat during B_HOTLINE..B_CHAIRS!)
+  const wfA = fadeWindow(t, B_HOTLINE, B_CHAIRS - 0.15, 0.25, 0.3);
+  document.getElementById("waveform-pill").style.opacity = wfA.toFixed(3);
+  if (wfA > 0) {
+    const bars = wfBarsEl.children;
+    for (let i = 0; i < WF_COUNT; i++) {
+      const h = (10 + Math.abs(Math.sin(t * 10.5 + i * 0.55) * Math.cos(t * 3.1 - i * 0.28)) * 28) * (0.78 + bPulse * 0.55);
+      bars[i].style.height = `${Math.min(48, h).toFixed(1)}px`;
+    }
+  }
+
+  // Hero-scale UNSC 5 chairs — STAGGERED ENTRANCE on exact integer beats b30..b34!
+  const chairsA = fadeWindow(t, B_CHAIRS, B_REALIGN - 0.1, 0.28, 0.32);
+  document.getElementById("chairs-panel").style.opacity = chairsA.toFixed(3);
+  if (chairsA > 0) {
+    const items = chairsRow.children;
+    for (let i = 0; i < items.length; i++) {
+      const revealT = beatT(30 + i * 0.75);
+      const u = easeOutCubic((t - revealT) / 0.32);
+      items[i].style.opacity = u.toFixed(3);
+      items[i].style.transform = `translateY(${((1 - u) * 28).toFixed(1)}px)`;
+    }
+  }
+
+  // Verdict cards — STAGGERED POP on exact integer beats b40, b41, b42!
+  const badgesEl = document.getElementById("badges-layer");
+  const bdA = fadeWindow(t, beatT(40), B_QUOTE - 0.1, 0.25, 0.3);
+  badgesEl.style.opacity = bdA.toFixed(3);
+  if (bdA > 0) {
+    const pBru = projection([CITIES.bru.lon, CITIES.bru.lat]);
+    const pPek = projection([CITIES.pek.lon, CITIES.pek.lat]);
+    const pRiy = projection([CITIES.riy.lon, CITIES.riy.lat]);
+    const b1 = [pBru[0] - 80, pBru[1] - 110];
+    const b2 = [pPek[0] - 40, pPek[1] - 125];
+    const b3 = [pRiy[0] - 10, pRiy[1] + 108];
+
+    const u1 = easeOutCubic((t - beatT(40)) / 0.25);
+    const u2 = easeOutCubic((t - beatT(41)) / 0.25);
+    const u3 = easeOutCubic((t - beatT(42)) / 0.25);
+
+    fxCtx.save();
+    fxCtx.lineWidth = 1.6;
+    fxCtx.globalAlpha = bdA * 0.72 * u1; fxCtx.strokeStyle = "#FF5C5C"; fxCtx.beginPath(); fxCtx.moveTo(pBru[0], pBru[1]); fxCtx.lineTo(b1[0], b1[1] + 46); fxCtx.stroke();
+    fxCtx.globalAlpha = bdA * 0.72 * u2; fxCtx.strokeStyle = "#36E694"; fxCtx.beginPath(); fxCtx.moveTo(pPek[0], pPek[1]); fxCtx.lineTo(b2[0], b2[1] + 46); fxCtx.stroke();
+    fxCtx.globalAlpha = bdA * 0.72 * u3; fxCtx.strokeStyle = "#F5C85B"; fxCtx.beginPath(); fxCtx.moveTo(pRiy[0], pRiy[1]); fxCtx.lineTo(b3[0], b3[1] - 46); fxCtx.stroke();
+    fxCtx.restore();
+
+    badgesEl.innerHTML = `
+      <div class="verdict-card red" style="left:${b1[0]}px;top:${b1[1]}px;opacity:${u1.toFixed(3)};transform:translate(-50%,-50%) scale(${(0.88+0.12*u1).toFixed(3)});">
+        <div class="verdict-city">布鲁塞尔</div><div class="verdict-status">暂缓</div>
+      </div>
+      <div class="verdict-card green" style="left:${b2[0]}px;top:${b2[1]}px;opacity:${u2.toFixed(3)};transform:translate(-50%,-50%) scale(${(0.88+0.12*u2).toFixed(3)});">
+        <div class="verdict-city">北京</div><div class="verdict-status">提议重谈</div>
+      </div>
+      <div class="verdict-card gold" style="left:${b3[0]}px;top:${b3[1]}px;opacity:${u3.toFixed(3)};transform:translate(-50%,-50%) scale(${(0.88+0.12*u3).toFixed(3)});">
+        <div class="verdict-city">利雅得</div><div class="verdict-status">新报价</div>
+      </div>
+    `;
+  }
+
+  // Borderless cinema poster quote card (B_QUOTE..B_PING)
+  document.getElementById("quote-card").style.opacity = fadeWindow(t, B_QUOTE, B_PING - 0.1, 0.28, 0.32).toFixed(3);
+
+  // Subtitles locked to exact beat windows!
+  const subEl = document.getElementById("subtitle");
+  if (t >= B_COUNT + 0.1 && t < B_DROP) {
+    setSubtitle(subEl, "us", "消失前，这里连着全球的航线与资本", fadeWindow(t, B_COUNT + 0.1, B_DROP, 0.25, 0.15));
+  } else if (t >= B_DROP + 0.15 && t < B_HOTLINE - 0.1) {
+    setSubtitle(subEl, null, "跨大西洋航班，瞬间失去了目的地", fadeWindow(t, B_DROP + 0.15, B_HOTLINE - 0.1, 0.2, 0.25));
+  } else if (t >= B_HOTLINE && t < B_CHAIRS - 0.1) {
+    setSubtitle(subEl, "gb", "伦敦紧急拨通华盛顿专线，无人接听", fadeWindow(t, B_HOTLINE, B_CHAIRS - 0.1, 0.25, 0.25));
+  } else if (t >= B_CHAIRS + 0.1 && t < B_REALIGN - 0.1) {
+    setSubtitle(subEl, null, "安理会五把椅子，空了一把", fadeWindow(t, B_CHAIRS + 0.1, B_REALIGN - 0.1, 0.25, 0.25));
+  } else if (t >= B_REALIGN + 0.1 && t < B_QUOTE - 0.1) {
+    setSubtitle(subEl, "cn", "欧盟暂缓决策，新航线开始绕开北美", fadeWindow(t, B_REALIGN + 0.1, B_QUOTE - 0.1, 0.25, 0.25));
+  } else if (t >= B_PING + 0.2 && t < DURATION - 0.1) {
+    setSubtitle(subEl, "us", "等等……五角大楼的信号，又亮了。", fadeWindow(t, B_PING + 0.2, DURATION - 0.1, 0.3, 0.2));
+  } else {
+    setSubtitle(subEl, null, "", 0);
+  }
+};
+
+window.__READY__ = false;
+fetch("./countries-50m.json")
+  .then(r => r.json())
+  .then(topo => {
+    buildNoisePattern();
+    countries = topojson.feature(topo, topo.objects.countries).features;
+    for (const f of countries) {
+      countryById.set(String(f.id).padStart(3, "0"), f);
+    }
+    window.renderFrame(0);
+    window.__READY__ = true;
+  });
+</script>
+</body>
+</html>

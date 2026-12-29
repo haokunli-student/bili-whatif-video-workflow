@@ -1,0 +1,13 @@
+<?svml using="@hypit/recipe@1"?>
+<sheet version="1">
+  film.geopolitics { background: #0B1220; }
+  film.tactical { background: #070A0F; }
+
+  text.title { size: 72; weight: 700; stack-order: 40; }
+  text.subtitle { size: 32; weight: 500; stack-order: 35; }
+  text.hud-chapter { size: 28; weight: 700; stack-order: 50; }
+  text.hud-clock { size: 26; weight: 600; stack-order: 50; }
+  text.quote-card { size: 46; weight: 700; stack-order: 45; }
+  text.counter { size: 54; weight: 700; stack-order: 45; }
+  text.motto { size: 64; weight: 700; stack-order: 50; }
+</sheet>

@@ -1,0 +1,9 @@
+node_modules/
+.hypit/
+*.mp4
+*.wav
+*.xml
+frames_tmp/
+*.log
+.DS_Store
+Thumbs.db

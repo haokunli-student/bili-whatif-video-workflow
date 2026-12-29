@@ -1,0 +1,128 @@
+<?svml using="@hypit/markup@1"?>
+<!--
+  hypit check 状态：语法/脚本/时间线/布局/合成全部通过；仅余依赖提示：
+    CLI_ERROR: @fontsource-variable/noto-sans-sc is not installed for the Source that selected it.
+    运行 `npm install @fontsource-variable/noto-sans-sc` 后即可完全通过 hypit check。
+  Archetype B: 战略态势推演 + 情绪反转致敬模板（源自 V3 BV1FLyNzCEQa）
+  默认零生成成本：1920x1080 @30fps，纯本地 HTML/动效合成架构。
+  核心节奏：打字机冷开场 → 双数据滚动碾压 → 空/海/陆推进 → 理想版图清单 → 黑屏硬切真实历史 → 剪影+伤亡计数 → 黎明红旗金句。
+-->
+<svml>
+  <import from="@hypit/script@1"/>
+  <import as="time" from="@hypit/timeline-author@1"/>
+  <import as="space" from="@hypit/spatial@1"/>
+  <import as="fonts" from="@hypit/fontsource@1"/>
+  <import as="typo" from="@hypit/text-fine@1"/>
+  <import as="film" from="@hypit/film@1"/>
+  <import as="html" from="@hypit/html-video@1"/>
+  <import as="look" source="./look.svs"/>
+
+  <!-- 1. 剧情脚本（前段爽感数字碾压 → 后段黑白真实反转与致敬升华） -->
+  <script id="story">
+    <hook>
+      <NARRATOR>如果 @{modern}强时代主体A@{/modern} 整体穿越回 @{past}弱时代主体B。@{/past}
+    </hook>
+    <gap>
+      <NARRATOR>@{gdp!}核心指标对比，从低值滚动到高值，相差数千倍。
+    </gap>
+    <escalation>
+      <NARRATOR>@{air!}制空维度全面压制。 || @{sea!}制海维度区域拒止。 || @{land!}陆空协同突破防线。
+    </escalation>
+    <climax>
+      <NARRATOR>@{postwar!}战后版图重铸清单逐项完成。
+    </climax>
+    <twist>
+      <NARRATOR>@{pivot!}然而，真正的历史是这样。 || 没有降维打击，只有血肉之躯寸土不让。 || @{casualty!}真实代价定格在历史数字。
+    </twist>
+    <outro>
+      <NARRATOR>@{dawn!}我们穿越不了历史，但我们可以创造历史。 || @{motto!}山河已无恙，吾辈当自强。
+    </outro>
+  </script>
+
+  <!-- 2. 画布与布局 -->
+  <space:Canvas id="canvas" width="1920" height="1080"/>
+  <time:Clock id="clock" frame-rate="30"/>
+
+  <space:Frame id="hud-top-frame" within={canvas.bounds} left="25%" top="3%" right="75%" bottom="10%"/>
+  <space:Frame id="hud-clock-frame" within={canvas.bounds} left="72%" top="3%" right="96%" bottom="10%"/>
+  <space:Frame id="center-frame" within={canvas.bounds} left="10%" top="34%" right="90%" bottom="66%"/>
+  <space:Frame id="counter-left-frame" within={canvas.bounds} left="6%" top="36%" right="44%" bottom="62%"/>
+  <space:Frame id="counter-right-frame" within={canvas.bounds} left="56%" top="36%" right="94%" bottom="62%"/>
+  <space:Frame id="banner-frame" within={canvas.bounds} left="16%" top="80%" right="84%" bottom="91%"/>
+
+  <!-- 3. 黄金比例时间线（总时长 150s：Hook 7s / Gap 13s / Escalation 44s / Climax 36s / Twist 35s / Outro 15s） -->
+  <time:Timeline id="tactical-timeline" clock={clock} end="outro.end">
+    <time:Window id="hook" from="start" for="7s"/>
+    <time:Window id="gap" from="hook.end" for="13s"/>
+    <time:Window id="escalation" from="gap.end" for="44s"/>
+    <time:Window id="climax" from="escalation.end" for="36s"/>
+    <time:Window id="twist" from="climax.end" for="35s"/>
+    <time:Window id="outro" from="twist.end" for="15s"/>
+    <time:Window id="pivot-card" from="twist.start" for="6s"/>
+  </time:Timeline>
+
+  <!-- 4. 字体与样式 -->
+  <fonts:Face id="ui-font" package="@fontsource-variable/noto-sans-sc" weight="700" style="normal"/>
+
+  <typo:Style id="title-style" recipe={look.text.title} font={ui-font}>
+    <typo:Fill color="#FFFFFF"/>
+  </typo:Style>
+
+  <typo:Style id="hud-style" recipe={look.text.hud-clock} font={ui-font}>
+    <typo:Fill color="#F5B041"/>
+  </typo:Style>
+
+  <typo:Style id="counter-style" recipe={look.text.counter} font={ui-font}>
+    <typo:Fill color="#FFFFFF"/>
+    <typo:Box target="frame" color="#0C111AE6" padding="20 32" radius="6" border-color="#F5B041" border-width="1" border-style="solid"/>
+  </typo:Style>
+
+  <typo:Style id="motto-style" recipe={look.text.motto} font={ui-font}>
+    <typo:Fill color="#FFD966"/>
+    <typo:Shadow color="#000000AA" x="0" y="4" blur="14"/>
+  </typo:Style>
+
+  <!-- 5. 核心文字层（其余动态数据/雷达/剪影层通过 TODO 组件挂载） -->
+  <typo:Flow id="cold-open" timeline={tactical-timeline.timeline} within={center-frame}
+    style={title-style} during={tactical-timeline.hook} align="center" block-align="center">如果【主体A】，整体穿越回【主体B】</typo:Flow>
+
+  <typo:Flow id="hud-system" timeline={tactical-timeline.timeline} within={hud-top-frame}
+    style={hud-style} during={tactical-timeline.window} align="center" block-align="start">战略态势推演系统 · B vs A</typo:Flow>
+
+  <typo:Flow id="hud-timer" timeline={tactical-timeline.timeline} within={hud-clock-frame}
+    style={hud-style} during={tactical-timeline.window} align="end" block-align="start">T+00:00 · 架空推演</typo:Flow>
+
+  <typo:Flow id="counter-left" timeline={tactical-timeline.timeline} within={counter-left-frame}
+    style={counter-style} during={tactical-timeline.gap} align="center" block-align="center">【B 核心指标】：$3B</typo:Flow>
+
+  <typo:Flow id="counter-right" timeline={tactical-timeline.timeline} within={counter-right-frame}
+    style={counter-style} during={tactical-timeline.gap} align="center" block-align="center">【A 核心指标】：$19T</typo:Flow>
+
+  <typo:Flow id="pivot-title" timeline={tactical-timeline.timeline} within={center-frame}
+    style={title-style} during={tactical-timeline.pivot-card} align="center" block-align="center">然而，真正的历史是——</typo:Flow>
+
+  <typo:Flow id="motto" timeline={tactical-timeline.timeline} within={center-frame}
+    style={motto-style} during={tactical-timeline.outro} align="center" block-align="center">山河已无恙，吾辈当自强。</typo:Flow>
+
+  <!-- TODO project component: typewriter-cursor (纯黑底青色闪烁光标逐字打字开场) -->
+  <!-- TODO project component: rolling-counter (缓动等宽数字滚动器：GDP 对比 / 伤亡 35,000,000 定格) -->
+  <!-- TODO project component: radar-sweep (圆形/扇形雷达扫描罩 + 导弹弧线 + 区域占领百分比归零) -->
+  <!-- TODO project component: hud-comparison-card (制空/制海/陆空参数对比卡 + 进度条) -->
+  <!-- TODO project component: checklist-overlay (战后清单左侧卡片 + 翠绿版图高亮) -->
+  <!-- TODO project component: silhouette-stage (黑白单色历史剪影 + 探照灯光束 + 黎明现代天际线) -->
+  <!-- TODO project component: flag-motto (飘动国旗纹理全屏收尾底图) -->
+  <!-- TODO project component: audio-bed (强动态 BGM + 打击/雷达/警报/交响升华，目标 -9.2 LUFS / LRA 9) -->
+
+  <!-- 6. 合成与本地 HTML 视频导出 -->
+  <film:Film id="main" canvas={canvas.canvas} timeline={tactical-timeline.timeline} appearance={look.film.tactical}>
+    <film:Track source={cold-open.visual}/>
+    <film:Track source={hud-system.visual}/>
+    <film:Track source={hud-timer.visual}/>
+    <film:Track source={counter-left.visual}/>
+    <film:Track source={counter-right.visual}/>
+    <film:Track source={pivot-title.visual}/>
+    <film:Track source={motto.visual}/>
+  </film:Film>
+
+  <html:Video id="final" composition={main.composition} timeline={tactical-timeline.timeline}/>
+</svml>

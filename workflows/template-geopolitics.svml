@@ -1,0 +1,127 @@
+<?svml using="@hypit/markup@1"?>
+<!--
+  hypit check 状态：语法/脚本/时间线/布局/合成全部通过；仅余依赖提示：
+    CLI_ERROR: @fontsource-variable/noto-sans-sc is not installed for the Source that selected it.
+    运行 `npm install @fontsource-variable/noto-sans-sc` 后即可完全通过 hypit check。
+  Archetype A: 「架空世界 0X」地缘推演图册模板（源自 V1 BV1T1mUzXE6v & V2 BV1kmmdzeEmS）
+  默认零生成成本：1920x1080 @30fps，纯本地 HTML/动效合成架构（无付费 AI 生图/生视频依赖）。
+  使用方法：
+    1. 替换 <script> 与 <typo:Flow> 中的【占位词】（注意标记 @{/x} 不要插在汉字与紧跟标点之间）。
+    2. 为标记 TODO 的项目组件补齐地图/飞线/声波/座椅实现。
+    3. 安装 `@fontsource-variable/noto-sans-sc` 以供中文精确字形渲染。
+-->
+<svml>
+  <import from="@hypit/script@1"/>
+  <import as="time" from="@hypit/timeline-author@1"/>
+  <import as="space" from="@hypit/spatial@1"/>
+  <import as="fonts" from="@hypit/fontsource@1"/>
+  <import as="typo" from="@hypit/text-fine@1"/>
+  <import as="film" from="@hypit/film@1"/>
+  <import as="html" from="@hypit/html-video@1"/>
+  <import as="look" source="./look.svs"/>
+
+  <!-- 1. 剧情脚本文案（静音可读、前置国旗角色、语义锚点驱动画面状态） -->
+  <script id="story">
+    <hook>
+      <NARRATOR>假如 @{subject}对象A@{/subject} 突然 @{event}发生异变，@{/event}世界会 @{question!}发生什么变化？
+    </hook>
+    <ignition>
+      <NARRATOR>基准时间前，地图上还是旧格局。@{cataclysm!}午夜零点，一切改变了。
+    </ignition>
+    <escalation>
+      <NARRATOR>大国B紧急拨通热线。@{hotline!} || 这里是对象A。 || @{fracture!}同一个盟友内部，出现了反对与赞成。 || @{doc!}旧文件与新席位发生正面冲突。
+    </escalation>
+    <climax>
+      <NARRATOR>@{summit!}三方同时收到请柬。 || @{ultimatum!}签署协定维持秩序，拒绝签署承担代价。
+    </climax>
+    <twist>
+      <NARRATOR>@{twist!}关键文件被退回，关键城市还没有签名。
+    </twist>
+    <outro>
+      <NARRATOR>@{echo!}回来的，好像不止对象A。
+    </outro>
+  </script>
+
+  <!-- 2. 画布与空间布局（1920x1080 16:9 横屏） -->
+  <space:Canvas id="canvas" width="1920" height="1080"/>
+  <time:Clock id="clock" frame-rate="30"/>
+
+  <space:Frame id="full" within={canvas.bounds} left="0%" top="0%" right="100%" bottom="100%"/>
+  <space:Frame id="hud-chapter-frame" within={canvas.bounds} left="4%" top="4%" right="36%" bottom="12%"/>
+  <space:Frame id="hud-clock-frame" within={canvas.bounds} left="66%" top="4%" right="96%" bottom="12%"/>
+  <space:Frame id="title-frame" within={canvas.bounds} left="12%" top="30%" right="88%" bottom="66%"/>
+  <space:Frame id="card-frame" within={canvas.bounds} left="18%" top="34%" right="82%" bottom="64%"/>
+  <space:Frame id="subtitle-frame" within={canvas.bounds} left="10%" top="82%" right="90%" bottom="92%"/>
+
+  <!-- 3. 黄金比例时间线（总时长 180s：Hook 10s / Ignition 10s / Escalation 95s / Climax 35s / Twist 20s / Outro 10s） -->
+  <time:Timeline id="main-timeline" clock={clock} end="outro.end">
+    <time:Window id="hook" from="start" for="10s"/>
+    <time:Window id="ignition" from="hook.end" for="10s"/>
+    <time:Window id="escalation" from="ignition.end" for="95s"/>
+    <time:Window id="climax" from="escalation.end" for="35s"/>
+    <time:Window id="twist" from="climax.end" for="20s"/>
+    <time:Window id="outro" from="twist.end" for="10s"/>
+    <time:Instant id="quote-in" at="escalation.start+40s"/>
+    <time:Window id="quote-card" from="quote-in" for="8s"/>
+  </time:Timeline>
+
+  <!-- 4. 字体与样式（引用共享 look.svs Recipe） -->
+  <fonts:Face id="ui-font" package="@fontsource-variable/noto-sans-sc" weight="700" style="normal"/>
+
+  <typo:Style id="title-style" recipe={look.text.title} font={ui-font}>
+    <typo:Fill color="#F5EFE6"/>
+    <typo:Shadow color="#00000080" x="0" y="4" blur="16"/>
+  </typo:Style>
+
+  <typo:Style id="hud-chapter-style" recipe={look.text.hud-chapter} font={ui-font}>
+    <typo:Fill color="#E5B95C"/>
+  </typo:Style>
+
+  <typo:Style id="hud-clock-style" recipe={look.text.hud-clock} font={ui-font}>
+    <typo:Fill color="#F5EFE6"/>
+  </typo:Style>
+
+  <typo:Style id="quote-style" recipe={look.text.quote-card} font={ui-font}>
+    <typo:Fill color="#FFFFFF"/>
+    <typo:Box target="frame" color="#0B1220D9" padding="28 48" radius="8" border-color="#E5B95C" border-width="2" border-style="solid"/>
+  </typo:Style>
+
+  <typo:Style id="subtitle-style" recipe={look.text.subtitle} font={ui-font}>
+    <typo:Fill color="#FFFFFF"/>
+    <typo:Shadow color="#000000CC" x="0" y="2" blur="8"/>
+  </typo:Style>
+
+  <!-- 5. 标题 / HUD / 卡片 / 字幕占位层（可直接改文案运行） -->
+  <typo:Flow id="title-card" timeline={main-timeline.timeline} within={title-frame}
+    style={title-style} during={main-timeline.hook} align="center" block-align="center">假如【对象A】突然【极端变化X】</typo:Flow>
+
+  <typo:Flow id="hud-chapter" timeline={main-timeline.timeline} within={hud-chapter-frame}
+    style={hud-chapter-style} during={main-timeline.window} align="start" block-align="start">地球推演局 · 架空世界 0X</typo:Flow>
+
+  <typo:Flow id="hud-clock" timeline={main-timeline.timeline} within={hud-clock-frame}
+    style={hud-clock-style} during={main-timeline.window} align="end" block-align="start">T+00:00 · 架空推演 · 纯属虚构</typo:Flow>
+
+  <typo:Flow id="clause-card" timeline={main-timeline.timeline} within={card-frame}
+    style={quote-style} during={main-timeline.quote-card} align="center" block-align="center">“【二元条款/关键引文占位】”</typo:Flow>
+
+  <typo:Flow id="outro-sub" timeline={main-timeline.timeline} within={subtitle-frame}
+    style={subtitle-style} during={main-timeline.outro} align="center" block-align="center">回来的，好像不止【对象A】。</typo:Flow>
+
+  <!-- TODO project component: map-state (深藏青底图 + 做旧国旗纹理填充 / 纯黑消失洞 + 镜头缩放平移) -->
+  <!-- TODO project component: arc-animation (大圆弧线生长 + 飞机图标沿贝塞尔轨迹移动 + 全球辐射镜像反转) -->
+  <!-- TODO project component: phone-waveform (电话热线动态声波胶囊 + 已接通/无应答状态标签) -->
+  <!-- TODO project component: p5-chairs (5 把常任席位图标高亮切换状态机) -->
+  <!-- TODO project component: progress-scrubber (底部细刻度进度条，红金从左向右推进) -->
+  <!-- TODO project component: audio-bed (BGM 铺底 + 倒计时滴答/脉冲/接通音效，目标 -12 LUFS) -->
+
+  <!-- 6. 合成与本地 HTML 视频导出 -->
+  <film:Film id="main" canvas={canvas.canvas} timeline={main-timeline.timeline} appearance={look.film.geopolitics}>
+    <film:Track source={title-card.visual}/>
+    <film:Track source={hud-chapter.visual}/>
+    <film:Track source={hud-clock.visual}/>
+    <film:Track source={clause-card.visual}/>
+    <film:Track source={outro-sub.visual}/>
+  </film:Film>
+
+  <html:Video id="final" composition={main.composition} timeline={main-timeline.timeline}/>
+</svml>

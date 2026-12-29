@@ -1,0 +1,22 @@
+{
+  "name": "bili-whatif-video-workflow",
+  "version": "1.0.0",
+  "description": "Reusable zero-cost workflow to decompose and recreate Bilibili what-if geopolitical map & tactical explainer videos using yt-dlp, Hypit SVML, d3-geo, and beat-sync QA.",
+  "private": true,
+  "type": "module",
+  "hypit": {
+    "project": true
+  },
+  "devDependencies": {
+    "d3-array": "^3.2.4",
+    "d3-geo": "^3.1.1",
+    "puppeteer-core": "^24.0.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "scripts": {
+    "audio": "node demo-a/make-audio.mjs demo-a/audio-raw.wav",
+    "render:demo": "node demo-a/render-resume.mjs"
+  },
+  "license": "MIT"
+}
