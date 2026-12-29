@@ -100,20 +100,26 @@
     opacity: 0;
   }
   .mini-flag {
-    width: 52px; height: 35px; display: inline-block; flex: 0 0 auto;
+    width: 54px; height: 36px; display: inline-block; flex: 0 0 auto;
     border-radius: 4px; overflow: hidden;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.28);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.40);
   }
   .mini-flag-title {
-    width: 72px; height: 48px; display: inline-block; flex: 0 0 auto;
+    width: 84px; height: 56px; display: inline-block; flex: 0 0 auto;
     border-radius: 5px; overflow: hidden;
-    box-shadow: 0 5px 22px rgba(0,0,0,0.75), 0 0 0 1.5px rgba(255,255,255,0.34);
-    margin: 0 16px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.28);
+    margin: 0 0 0 22px;
   }
   .mini-flag-chair {
-    width: 82px; height: 55px; display: inline-block;
-    border-radius: 5px; overflow: hidden;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.75), 0 0 0 1.5px rgba(255,255,255,0.3);
+    width: 72px; height: 48px; display: inline-block;
+    border-radius: 4px; overflow: hidden;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,255,255,0.26);
+  }
+  .chair-item.empty-seat .mini-flag-chair {
+    opacity: 0.48;
+  }
+  .chair-item.empty-seat .chair-name {
+    opacity: 0.72;
   }
   /* Title Hook Card — stronger editorial hierarchy */
   #title-card {
@@ -226,7 +232,7 @@
     background: rgba(48, 12, 18, 0.42);
   }
   .chair-meta {
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
   }
   .chair-name {
     font-size: 36px; font-weight: 800; letter-spacing: 0.14em;
@@ -338,7 +344,7 @@
     </div>
 
     <div id="title-card">
-      <div class="title-kicker">假如<span class="mini-flag-title" id="title-flag"></span>美国</div>
+      <div class="title-kicker">假如美国<span class="mini-flag-title" id="title-flag"></span></div>
       <div class="title-hero">突然消失</div>
       <div id="title-rule"></div>
       <div id="title-sub">世界会变成什么样？</div>
@@ -439,7 +445,7 @@ const FLAG_SVG = {
   de: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="13.4" fill="#111"/><rect y="13.3" width="60" height="13.4" fill="#DD0000"/><rect y="26.6" width="60" height="13.4" fill="#FFCE00"/></svg>`,
   cn: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#DE2910"/><polygon points="12,5 14.3,12 7,7.7 17,7.7 9.7,12" fill="#FFDE00"/><circle cx="22" cy="5.5" r="1.4" fill="#FFDE00"/><circle cx="25" cy="9.5" r="1.4" fill="#FFDE00"/><circle cx="25" cy="14.5" r="1.4" fill="#FFDE00"/><circle cx="21.5" cy="18.2" r="1.4" fill="#FFDE00"/></svg>`,
   ru: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="13.4" fill="#fff"/><rect y="13.3" width="60" height="13.4" fill="#0039A6"/><rect y="26.6" width="60" height="13.4" fill="#D52B1E"/></svg>`,
-  eu: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#003399"/><g fill="#FFCC00"><circle cx="30" cy="8" r="1.6"/><circle cx="36" cy="9.6" r="1.6"/><circle cx="40.4" cy="14" r="1.6"/><circle cx="42" cy="20" r="1.6"/><circle cx="40.4" cy="26" r="1.6"/><circle cx="36" cy="30.4" r="1.6"/><circle cx="30" cy="32" r="1.6"/><circle cx="24" cy="30.4" r="1.6"/><circle cx="19.6" cy="26" r="1.6"/><circle cx="18" cy="20" r="1.6"/><circle cx="19.6" cy="14" r="1.6"/><circle cx="24" cy="9.6" r="1.6"/></g></svg>`,
+  eu: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#0044BB"/><g fill="#FFD43B"><circle cx="30" cy="8" r="1.9"/><circle cx="36" cy="9.6" r="1.9"/><circle cx="40.4" cy="14" r="1.9"/><circle cx="42" cy="20" r="1.9"/><circle cx="40.4" cy="26" r="1.9"/><circle cx="36" cy="30.4" r="1.9"/><circle cx="30" cy="32" r="1.9"/><circle cx="24" cy="30.4" r="1.9"/><circle cx="19.6" cy="26" r="1.9"/><circle cx="18" cy="20" r="1.9"/><circle cx="19.6" cy="14" r="1.9"/><circle cx="24" cy="9.6" r="1.9"/></g></svg>`,
   in: `<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="13.4" fill="#FF9933"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.6" width="60" height="13.4" fill="#138808"/><circle cx="30" cy="20" r="4.2" fill="none" stroke="#000080" stroke-width="1.2"/></svg>`
 };
 
@@ -607,31 +613,147 @@ function getCamera(t) {
 }
 
 const ID_US = "840", ID_GB = "826", ID_FR = "250", ID_DE = "276",
-      ID_CN = "156", ID_RU = "643", ID_IN = "356", ID_ES = "724",
-      ID_IT = "380", ID_PL = "616", ID_BE = "056", ID_SA = "682";
+      ID_CN = "156", ID_TW = "158", ID_RU = "643", ID_IN = "356",
+      ID_ES = "724", ID_IT = "380", ID_PL = "616", ID_BE = "056", ID_SA = "682";
 
-// High-saturation backlit glass flag texture fills
-function fillCountryFlag(ctx, feature, path, id, alpha = 1) {
-  const b = path.bounds(feature);
+// South Tibet (藏南地区) smoothed GeoJSON polygon — winding order checked dynamically via d3.geoArea
+const ZANGNAN_RAW_RING = [
+  [91.55, 26.86], [91.68, 27.35], [92.05, 27.85], [92.65, 28.25],
+  [93.35, 28.62], [94.15, 29.02], [95.05, 29.36], [95.95, 29.30],
+  [96.75, 28.95], [97.42, 28.28], [97.28, 27.68], [96.65, 27.25],
+  [95.88, 27.18], [95.12, 27.42], [94.35, 27.10], [93.42, 26.92],
+  [92.42, 26.86], [91.55, 26.86]
+];
+const ZANGNAN_FEATURE = {
+  type: "Feature",
+  properties: { name: "Zangnan" },
+  geometry: { type: "Polygon", coordinates: [ZANGNAN_RAW_RING] }
+};
+
+let usLower48Feature = null;
+let usOtherFeature = null;
+
+function splitUSGeometry(usF) {
+  if (!usF || usF.geometry.type !== "MultiPolygon") {
+    usLower48Feature = usF; usOtherFeature = null; return;
+  }
+  const lower = [], other = [];
+  for (const poly of usF.geometry.coordinates) {
+    const ring = poly[0];
+    let minLon = 180, maxLon = -180, minLat = 90, maxLat = -90;
+    for (const [lo, la] of ring) {
+      if (lo < minLon) minLon = lo;
+      if (lo > maxLon) maxLon = lo;
+      if (la < minLat) minLat = la;
+      if (la > maxLat) maxLat = la;
+    }
+    if (minLon >= -126 && maxLon <= -66 && minLat >= 24 && maxLat <= 50) {
+      lower.push(poly);
+    } else {
+      other.push(poly);
+    }
+  }
+  usLower48Feature = lower.length ? { type: "Feature", geometry: { type: "MultiPolygon", coordinates: lower } } : usF;
+  usOtherFeature = other.length ? { type: "Feature", geometry: { type: "MultiPolygon", coordinates: other } } : null;
+}
+
+// Unified China fill including Mainland (156) + Taiwan (158) + South Tibet (藏南)
+function drawChinaComplete(ctx, path, alpha = 1) {
+  const cnF = countryById.get(ID_CN);
+  const twF = countryById.get(ID_TW);
+  if (!cnF) return;
+  const b = path.bounds(cnF);
   const x0 = b[0][0], y0 = b[0][1], w = Math.max(1, b[1][0] - x0), h = Math.max(1, b[1][1] - y0);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  // Build unified clip of Mainland + Taiwan + Zangnan
+  ctx.beginPath();
+  path(cnF);
+  if (twF) path(twF);
+  path(ZANGNAN_FEATURE);
+  ctx.clip();
+
+  // Rich crimson gradient matching reference V1/V2
+  const grad = ctx.createRadialGradient(x0 + w * 0.56, y0 + h * 0.48, w * 0.04, x0 + w * 0.52, y0 + h * 0.50, Math.max(w, h) * 0.72);
+  grad.addColorStop(0, "#E02B2B");
+  grad.addColorStop(0.55, "#B0171D");
+  grad.addColorStop(1, "#780C12");
+  ctx.fillStyle = grad;
+  ctx.fillRect(x0 - 20, y0 - 20, w + 60, h + 60);
+
+  // Subtle cloth/topographic wave shading
+  const wave = ctx.createLinearGradient(x0, y0, x0 + w, y0 + h);
+  wave.addColorStop(0, "rgba(255,220,180,0.12)");
+  wave.addColorStop(0.35, "rgba(0,0,0,0.10)");
+  wave.addColorStop(0.68, "rgba(255,235,200,0.10)");
+  wave.addColorStop(1, "rgba(0,0,0,0.22)");
+  ctx.fillStyle = wave;
+  ctx.fillRect(x0 - 20, y0 - 20, w + 60, h + 60);
+
+  if (noisePattern) {
+    ctx.globalAlpha = 0.42 * alpha;
+    ctx.fillStyle = noisePattern;
+    ctx.fillRect(x0 - 20, y0 - 20, w + 60, h + 60);
+  }
+  ctx.restore();
+
+  // Subtle outer border only on Mainland & Taiwan (no internal line splitting Tibet & South Tibet)
+  ctx.save();
+  ctx.globalAlpha = 0.65 * alpha;
+  ctx.strokeStyle = "#FF8B7A";
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  path(cnF);
+  if (twF) path(twF);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// High-saturation backlit glass flag texture fills (with lower-48 UV fix for US!)
+function fillCountryFlag(ctx, feature, path, id, alpha = 1) {
+  if (id === ID_CN) { drawChinaComplete(ctx, path, alpha); return; }
+
+  const uvFeature = (id === ID_US && usLower48Feature) ? usLower48Feature : feature;
+  const b = path.bounds(uvFeature);
+  const x0 = b[0][0], y0 = b[0][1], w = Math.max(1, b[1][0] - x0), h = Math.max(1, b[1][1] - y0);
+
+  // Fill Alaska/Hawaii cleanly without distorting lower-48 flag UVs
+  if (id === ID_US && usOtherFeature) {
+    ctx.save();
+    ctx.beginPath(); path(usOtherFeature);
+    ctx.fillStyle = "#1D3B82";
+    ctx.globalAlpha = alpha * 0.92;
+    ctx.fill();
+    if (noisePattern) { ctx.globalAlpha = 0.35 * alpha; ctx.fillStyle = noisePattern; ctx.fill(); }
+    ctx.restore();
+  }
+
   ctx.save();
   ctx.beginPath();
-  path(feature);
+  path(uvFeature);
   ctx.clip();
   ctx.globalAlpha = alpha;
   if (id === ID_US) {
+    // Accurate 13 stripes across lower 48 + upper-left 40% x 7/13 blue canton + crisp stars
     ctx.fillStyle = "#B81E2D";
     ctx.fillRect(x0, y0, w, h);
     const sh = h / 13;
-    ctx.fillStyle = "#F0E9DC";
+    ctx.fillStyle = "#EBE3D2";
     for (let i = 1; i < 13; i += 2) ctx.fillRect(x0, y0 + i * sh, w, sh);
-    ctx.fillStyle = "#1D3B82";
-    ctx.fillRect(x0, y0, w * 0.44, sh * 7);
-    ctx.fillStyle = "#FFF9EC";
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 6; c++) {
+    const cw = w * 0.40, ch = sh * 7;
+    ctx.fillStyle = "#1A3578";
+    ctx.fillRect(x0, y0, cw, ch);
+    ctx.fillStyle = "#FFF8EB";
+    const starR = Math.max(1.6, Math.min(cw, ch) * 0.030);
+    const rows = 9;
+    for (let r = 0; r < rows; r++) {
+      const cols = (r % 2 === 0) ? 6 : 5;
+      const sx = cw / (cols + 1);
+      const sy = ch / (rows + 1);
+      for (let c = 0; c < cols; c++) {
         ctx.beginPath();
-        ctx.arc(x0 + (c + 0.6) * (w * 0.44 / 6.2), y0 + (r + 0.6) * (sh * 7 / 5.2), Math.max(1.8, Math.min(w,h)*0.0085), 0, Math.PI*2);
+        ctx.arc(x0 + (c + 1) * sx + (r % 2 === 1 ? sx * 0.0 : 0), y0 + (r + 1) * sy, starR, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -651,25 +773,28 @@ function fillCountryFlag(ctx, feature, path, id, alpha = 1) {
     ctx.fillStyle = "#1C212A"; ctx.fillRect(x0, y0, w, h/3);
     ctx.fillStyle = "#C91F24"; ctx.fillRect(x0, y0+h/3, w, h/3);
     ctx.fillStyle = "#E8B024"; ctx.fillRect(x0, y0+2*h/3, w, h/3);
-  } else if (id === ID_CN) {
-    const grad = ctx.createRadialGradient(x0+w*0.55, y0+h*0.48, w*0.05, x0+w*0.5, y0+h*0.5, w*0.65);
-    grad.addColorStop(0, "#DC2828");
-    grad.addColorStop(1, "#8E1216");
-    ctx.fillStyle = grad;
-    ctx.fillRect(x0, y0, w, h);
   } else if (id === ID_SA) {
     ctx.fillStyle = "#1A6B4A";
     ctx.fillRect(x0, y0, w, h);
   }
-  // Darker editorial vignette glaze on US flag so bright stripes never swallow labels/gold arcs
-  const lum = ctx.createRadialGradient(x0+w*0.5, y0+h*0.45, 0, x0+w*0.5, y0+h*0.5, Math.max(w,h)*0.6);
-  lum.addColorStop(0, id === ID_US ? "rgba(18,12,24,0.22)" : "rgba(255,242,210,0.20)");
-  lum.addColorStop(1, id === ID_US ? "rgba(5,9,20,0.58)" : "rgba(6,12,24,0.38)");
-  ctx.fillStyle = lum;
+  // Subtle diagonal cloth-wave shading & editorial vignette (matching reference V1/V2!)
+  const cloth = ctx.createLinearGradient(x0, y0, x0 + w, y0 + h);
+  cloth.addColorStop(0.0, "rgba(255,245,220,0.12)");
+  cloth.addColorStop(0.32, "rgba(0,0,0,0.16)");
+  cloth.addColorStop(0.62, "rgba(255,245,220,0.10)");
+  cloth.addColorStop(1.0, "rgba(0,0,0,0.28)");
+  ctx.fillStyle = cloth;
   ctx.globalAlpha = 1;
   ctx.fillRect(x0, y0, w, h);
+
+  const lum = ctx.createRadialGradient(x0+w*0.48, y0+h*0.45, 0, x0+w*0.5, y0+h*0.5, Math.max(w,h)*0.65);
+  lum.addColorStop(0, id === ID_US ? "rgba(12,16,30,0.10)" : "rgba(255,242,210,0.14)");
+  lum.addColorStop(1, id === ID_US ? "rgba(5,9,20,0.48)" : "rgba(6,12,24,0.38)");
+  ctx.fillStyle = lum;
+  ctx.fillRect(x0, y0, w, h);
+
   if (noisePattern) {
-    ctx.globalAlpha = 0.42;
+    ctx.globalAlpha = 0.44;
     ctx.fillStyle = noisePattern;
     ctx.fillRect(x0, y0, w, h);
   }
@@ -826,6 +951,13 @@ window.renderFrame = function(t) {
     mapCtx.lineWidth = 0.95;
     mapCtx.stroke();
   }
+  // Ensure South Tibet (藏南) is filled with China's neutral slate after India (no dividing north border)
+  mapCtx.save();
+  mapCtx.beginPath();
+  path(ZANGNAN_FEATURE);
+  mapCtx.fillStyle = "#1E2D44";
+  mapCtx.fill();
+  mapCtx.restore();
 
   // 2. US Faction or Void Hole with soft atmospheric rim glow (NO harsh uniform red stroke!)
   const usF = countryById.get(ID_US);
@@ -927,7 +1059,7 @@ window.renderFrame = function(t) {
     const pulse = (t * 0.9) % 1;
     // Key labeled hubs spaced cleanly with zero overlap!
     drawCityNode(fxCtx, projection, CITIES.dc, "#FFE08A", true, pulse, 6.5, [16, -2]);
-    drawCityNode(fxCtx, projection, CITIES.chi, "#FFD078", true, 0, 5.5, [0, -24]);
+    drawCityNode(fxCtx, projection, CITIES.chi, "#FFD078", true, 0, 5.5, [-18, -24]);
     drawCityNode(fxCtx, projection, CITIES.la, "#FFD078", true, 0, 5.5, [-14, 14]);
     drawCityNode(fxCtx, projection, CITIES.sea, "#FFD078", true, 0, 5.0, [-14, -4]);
     drawCityNode(fxCtx, projection, CITIES.dal, "#FFD078", true, 0, 5.0, [14, 2]);
@@ -1103,7 +1235,7 @@ window.renderFrame = function(t) {
   const stampRuleEl = document.getElementById("center-stamp-rule");
   const stampSubEl = document.getElementById("center-stamp-sub");
   if (t >= B_COUNT + 0.15 && t < B_DROP) {
-    stampEl.style.top = "78%";
+    stampEl.style.top = "80.5%";
     stampEl.style.opacity = fadeWindow(t, B_COUNT + 0.15, B_DROP - 0.05, 0.3, 0.12).toFixed(3);
     stampTextEl.textContent = "美利坚合众国";
     stampTextEl.style.fontSize = "56px";
@@ -1188,10 +1320,10 @@ window.renderFrame = function(t) {
   // Borderless cinema poster quote card (B_QUOTE..B_PING)
   document.getElementById("quote-card").style.opacity = fadeWindow(t, B_QUOTE, B_PING - 0.1, 0.28, 0.32).toFixed(3);
 
-  // Subtitles locked to exact beat windows!
+  // Subtitles locked to exact beat windows! (Flags used sparingly & strictly 3:2!)
   const subEl = document.getElementById("subtitle");
   if (t >= B_COUNT + 0.1 && t < B_DROP) {
-    setSubtitle(subEl, "us", "消失前，这里连着全球的航线与资本", fadeWindow(t, B_COUNT + 0.1, B_DROP, 0.25, 0.15));
+    setSubtitle(subEl, null, "消失前，这里连着全球的航线与资本", fadeWindow(t, B_COUNT + 0.1, B_DROP, 0.25, 0.15));
   } else if (t >= B_DROP + 0.15 && t < B_HOTLINE - 0.1) {
     setSubtitle(subEl, null, "跨大西洋航班，瞬间失去了目的地", fadeWindow(t, B_DROP + 0.15, B_HOTLINE - 0.1, 0.2, 0.25));
   } else if (t >= B_HOTLINE && t < B_CHAIRS - 0.1) {
@@ -1199,12 +1331,51 @@ window.renderFrame = function(t) {
   } else if (t >= B_CHAIRS + 0.1 && t < B_REALIGN - 0.1) {
     setSubtitle(subEl, null, "安理会五把椅子，空了一把", fadeWindow(t, B_CHAIRS + 0.1, B_REALIGN - 0.1, 0.25, 0.25));
   } else if (t >= B_REALIGN + 0.1 && t < B_QUOTE - 0.1) {
-    setSubtitle(subEl, "cn", "欧盟暂缓决策，新航线开始绕开北美", fadeWindow(t, B_REALIGN + 0.1, B_QUOTE - 0.1, 0.25, 0.25));
+    setSubtitle(subEl, "eu", "欧盟暂缓决策，新航线开始绕开北美", fadeWindow(t, B_REALIGN + 0.1, B_QUOTE - 0.1, 0.25, 0.25));
   } else if (t >= B_PING + 0.2 && t < DURATION - 0.1) {
-    setSubtitle(subEl, "us", "等等……五角大楼的信号，又亮了。", fadeWindow(t, B_PING + 0.2, DURATION - 0.1, 0.3, 0.2));
+    setSubtitle(subEl, null, "等等……五角大楼的信号，又亮了。", fadeWindow(t, B_PING + 0.2, DURATION - 0.1, 0.3, 0.2));
   } else {
     setSubtitle(subEl, null, "", 0);
   }
+};
+
+window.renderChinaCloseup = function() {
+  if (!countries.length) return;
+  const projection = d3.geoNaturalEarth1().center([105, 34]).scale(1550).translate([W / 2, H / 2]);
+  const path = d3.geoPath(projection, mapCtx);
+  mapCtx.clearRect(0, 0, W, H);
+  fxCtx.clearRect(0, 0, W, H);
+  for (const f of countries) {
+    mapCtx.beginPath(); path(f);
+    mapCtx.fillStyle = "#1E2D44"; mapCtx.fill();
+    mapCtx.strokeStyle = "rgba(92,122,162,0.42)"; mapCtx.lineWidth = 0.95; mapCtx.stroke();
+  }
+  drawChinaComplete(mapCtx, path, 1.0);
+  drawCityNode(fxCtx, projection, CITIES.pek, "#FFE08A", true, 0, 6, [14, -2]);
+  drawCityNode(fxCtx, projection, { lon: 121.5, lat: 23.7, label: "台湾" }, "#FFE08A", true, 0, 5, [14, 2]);
+  drawCityNode(fxCtx, projection, { lon: 94.5, lat: 28.2, label: "" }, "#FFE08A", false, 0, 5);
+  const pZn = projection([94.5, 27.2]);
+  if (pZn) {
+    fxCtx.save();
+    fxCtx.strokeStyle = "#FFE08A"; fxCtx.lineWidth = 1.5;
+    fxCtx.beginPath(); fxCtx.moveTo(pZn[0], pZn[1] - 18); fxCtx.lineTo(pZn[0], pZn[1] + 54); fxCtx.stroke();
+    fxCtx.font = "700 22px 'NotoSansLocal', sans-serif";
+    fxCtx.fillStyle = "rgba(8,14,26,0.92)";
+    fxCtx.beginPath(); fxCtx.roundRect(pZn[0]-36, pZn[1]+54, 72, 34, 6); fxCtx.fill(); fxCtx.stroke();
+    fxCtx.fillStyle = "#F8F4EC"; fxCtx.textAlign = "center"; fxCtx.textBaseline = "middle";
+    fxCtx.fillText("藏南", pZn[0], pZn[1]+71);
+    fxCtx.restore();
+  }
+  document.getElementById("title-card").style.opacity = "0";
+  document.getElementById("chairs-panel").style.opacity = "0";
+  document.getElementById("badges-layer").style.opacity = "0";
+  document.getElementById("quote-card").style.opacity = "0";
+  document.getElementById("waveform-pill").style.opacity = "0";
+  document.getElementById("center-stamp").style.opacity = "0";
+  document.getElementById("veil").style.opacity = "0";
+  document.getElementById("subtitle").style.opacity = "0";
+  document.getElementById("hud-chapter").textContent = "中国版图核验";
+  document.getElementById("hud-clock").textContent = "含台湾与藏南";
 };
 
 window.__READY__ = false;
@@ -1212,10 +1383,15 @@ fetch("./countries-50m.json")
   .then(r => r.json())
   .then(topo => {
     buildNoisePattern();
+    // Auto-fix ZANGNAN_FEATURE winding order so d3.geoArea is tiny (not inverted globe!)
+    if (d3.geoArea(ZANGNAN_FEATURE) > 1.0) {
+      ZANGNAN_FEATURE.geometry.coordinates[0].reverse();
+    }
     countries = topojson.feature(topo, topo.objects.countries).features;
     for (const f of countries) {
       countryById.set(String(f.id).padStart(3, "0"), f);
     }
+    splitUSGeometry(countryById.get(ID_US));
     window.renderFrame(0);
     window.__READY__ = true;
   });

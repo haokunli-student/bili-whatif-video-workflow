@@ -88,7 +88,9 @@ try {
       const out = path.join(cmpDir, `demo-${tag}-${s.name}.jpg`);
       await page.screenshot({ path: out, type: "jpeg", quality: 90 });
     }
-    console.log(`Captured ${shots.length} stills with tag=${tag}`);
+    await page.evaluate(() => window.renderChinaCloseup && window.renderChinaCloseup());
+    await page.screenshot({ path: path.join(cmpDir, `demo-${tag}-china-closeup.jpg`), type: "jpeg", quality: 92 });
+    console.log(`Captured ${shots.length + 1} stills with tag=${tag}`);
   } else {
     const rawMp4 = path.join(outDir, "video-silent.mp4");
     const outArg = process.argv.find(a => a.startsWith("--out="));

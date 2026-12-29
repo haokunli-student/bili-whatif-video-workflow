@@ -11,6 +11,8 @@
 ## 核心亮点 / Highlights
 
 - **零付费 API、纯本地渲染**：无实拍、无付费生图/生视频 API；使用 `d3-geo` + `topojson-client` + `world-atlas` + `HTML5 Canvas` + 无头 Chromium/Edge 渲染 1080p 矢量地图动效。
+- **完整中国版图与精准国旗纹理**：已内置中国台湾（`158`）与藏南地区无缝填充（无内部边界切线），并修复美国本土 48 州旗帜 UV、标题卡 3:2 国旗与欧盟蓝底星旗显示。
+- **已附带 BGM 音频**：[demo-a/bgm/v2-bgm-36s.mp3](./demo-a/bgm/v2-bgm-36s.mp3)（`108.05 BPM`，`192kbps`，可直接用于复现卡点流程）。
 - **两套可复用 SVML 原型模板**：
   - **原型 A（「架空世界 0X」地缘图册）**：[workflows/template-geopolitics.svml](./workflows/template-geopolitics.svml) — 源自两支 39–58 万播放爆款的共同模板（HUD 角落时钟 + 倒计时引爆 + 纯黑消失洞 + 热线声波 + 安理会 5 椅 + 双行裁决卡 + 无边框金句海报 + 脉冲反转尾钩）。
   - **原型 B（军推数据对比 + 情绪反转致敬）**：[workflows/template-tactical-pivot.svml](./workflows/template-tactical-pivot.svml) — 打字机冷开场 + 双数据滚动碾压 + 雷达扇区扫荡 + 黑屏切回黑白剪影 + 伤亡计数器 + 黎明红旗金句。
@@ -82,7 +84,8 @@ bili-whatif-video-workflow/
 │   ├── v2-china-disappears.md       # V2 逐帧拆解报告（纯分析文本）
 │   └── v3-2026-to-1937.md           # V3 逐帧拆解报告（纯分析文本）
 ├── demo-a/
-│   ├── index.html                   # 1920x1080 d3-geo + Canvas 动效引擎（支持 beatT 卡点）
+│   ├── index.html                   # 1920x1080 d3-geo + Canvas 动效引擎（含台湾/藏南完整版图 & 卡点）
+│   ├── bgm/v2-bgm-36s.mp3           # 36s 卡点演示用 BGM（108.05 BPM）
 │   ├── make-audio.mjs               # 纯 Node 程序化氛围音效/脉冲合成器
 │   ├── render.mjs                   # 静帧对比与单进程渲染脚本
 │   ├── render-resume.mjs            # 4 进程并行断点续渲脚本
